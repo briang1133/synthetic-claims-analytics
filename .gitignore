@@ -1,0 +1,35 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Databricks local deployment and authentication state
+.databricks/
+.databrickscfg
+
+# Generated data (don't commit output files)
+output/
+*.csv
+*.parquet
+generator_state.json
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Saved web pages (contain personal account/session data)
+*.webarchive
+
+# Backups
+*.bak

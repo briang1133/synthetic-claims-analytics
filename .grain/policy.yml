@@ -1,0 +1,27 @@
+# Default Grain policy: risk tiers and the human gates each tier requires.
+# Starting point only. Grain's policy schema and risk scorer arrive in Grain M5; until then
+# Grain treats every issue as high risk and asks for every gate.
+tiers:
+  high:
+    any:
+      - affects_governed_metric: true        # claims_trend_metrics and anything that feeds it
+      - downstream_dashboards_at_least: 1    # Claims Explorer, Claim Rejection Performance
+      - adds_sensitive_columns: true         # synthetic data, but treated as PHI-shaped
+      - changes_layer: [source]              # the generated base tables in dental_claims
+  medium:
+    any:
+      - downstream_models_at_least: 1
+  low:
+    default: true
+
+gates:
+  high: [approve_design, accept_evidence, approve_pull_request]
+  medium: [approve_pull_request]
+  low: []
+
+# What agents may touch. Enforced with Unity Catalog grants on the app's service principal,
+# not only by Grain's code.
+agent_permissions:
+  write: per_issue_dev_schemas_only   # workspace.grain_dev_<issue>
+  read_catalogs: [workspace]
+  can_merge: false

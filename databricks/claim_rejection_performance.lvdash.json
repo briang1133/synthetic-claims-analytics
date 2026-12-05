@@ -1,0 +1,2316 @@
+{
+  "datasets": [
+    {
+      "config": {
+        "dimensions": [
+          {
+            "expr": "service_date",
+            "name": "service_date"
+          },
+          {
+            "expr": "service_month",
+            "name": "service_month"
+          },
+          {
+            "expr": "service_year",
+            "name": "service_year"
+          },
+          {
+            "expr": "claim_status",
+            "name": "claim_status"
+          },
+          {
+            "expr": "adverse_outcome_type",
+            "name": "adverse_outcome_type"
+          },
+          {
+            "expr": "initial_rejection_category",
+            "name": "initial_rejection_category"
+          },
+          {
+            "expr": "denial_reason_category",
+            "name": "denial_reason_category"
+          },
+          {
+            "expr": "denial_reason_code",
+            "name": "denial_reason_code"
+          },
+          {
+            "expr": "denial_adjustment_group_code",
+            "name": "denial_adjustment_group_code"
+          },
+          {
+            "expr": "primary_cdt_code",
+            "name": "primary_cdt_code"
+          },
+          {
+            "expr": "has_attachment",
+            "name": "has_attachment"
+          },
+          {
+            "expr": "payer_name",
+            "name": "payer_name"
+          },
+          {
+            "expr": "payer_size_tier",
+            "name": "payer_size_tier"
+          },
+          {
+            "expr": "submitting_organization_name",
+            "name": "submitting_organization_name"
+          },
+          {
+            "expr": "submitting_organization_type",
+            "name": "submitting_organization_type"
+          },
+          {
+            "expr": "patient_state",
+            "name": "patient_state"
+          },
+          {
+            "expr": "practitioner_specialty",
+            "name": "practitioner_specialty"
+          },
+          {
+            "expr": "clearinghouse_received_month",
+            "name": "clearinghouse_received_month"
+          },
+          {
+            "expr": "payer_submission_month",
+            "name": "payer_submission_month"
+          },
+          {
+            "expr": "payment_month",
+            "name": "payment_month"
+          },
+          {
+            "expr": "clearinghouse_release_method",
+            "name": "clearinghouse_release_method"
+          },
+          {
+            "expr": "clearinghouse_hold_reason",
+            "name": "clearinghouse_hold_reason"
+          }
+        ],
+        "filter": "service_month < DATE_TRUNC('MONTH', CURRENT_DATE())",
+        "measures": [
+          {
+            "expr": "MEASURE(claim_count)",
+            "name": "claim_count"
+          },
+          {
+            "expr": "MEASURE(adjudicated_claim_count)",
+            "name": "adjudicated_claim_count"
+          },
+          {
+            "expr": "MEASURE(initial_rejection_count)",
+            "name": "initial_rejection_count"
+          },
+          {
+            "expr": "MEASURE(initial_rejection_rate)",
+            "name": "initial_rejection_rate"
+          },
+          {
+            "expr": "MEASURE(denial_count)",
+            "name": "denial_count"
+          },
+          {
+            "expr": "MEASURE(denial_rate)",
+            "name": "denial_rate"
+          },
+          {
+            "expr": "MEASURE(combined_adverse_claim_count)",
+            "name": "combined_adverse_claim_count"
+          },
+          {
+            "expr": "MEASURE(combined_adverse_claim_rate)",
+            "name": "combined_adverse_claim_rate"
+          },
+          {
+            "expr": "MEASURE(resubmission_rate)",
+            "name": "resubmission_rate"
+          },
+          {
+            "expr": "MEASURE(clean_submission_rate)",
+            "name": "clean_submission_rate"
+          },
+          {
+            "expr": "MEASURE(average_days_to_adjudication)",
+            "name": "average_days_to_adjudication"
+          },
+          {
+            "expr": "MEASURE(total_billed_amount)",
+            "name": "total_billed_amount"
+          },
+          {
+            "expr": "MEASURE(total_allowed_amount)",
+            "name": "total_allowed_amount"
+          },
+          {
+            "expr": "MEASURE(total_paid_amount)",
+            "name": "total_paid_amount"
+          },
+          {
+            "expr": "MEASURE(average_days_service_to_received)",
+            "name": "average_days_service_to_received"
+          },
+          {
+            "expr": "MEASURE(median_days_service_to_received)",
+            "name": "median_days_service_to_received"
+          },
+          {
+            "expr": "MEASURE(average_days_received_to_payer_submission)",
+            "name": "average_days_received_to_payer_submission"
+          },
+          {
+            "expr": "MEASURE(average_days_service_to_payer_submission)",
+            "name": "average_days_service_to_payer_submission"
+          },
+          {
+            "expr": "MEASURE(payment_count)",
+            "name": "payment_count"
+          },
+          {
+            "expr": "MEASURE(average_days_payer_submission_to_payment)",
+            "name": "average_days_payer_submission_to_payment"
+          },
+          {
+            "expr": "MEASURE(average_days_service_to_payment)",
+            "name": "average_days_service_to_payment"
+          },
+          {
+            "expr": "MEASURE(median_days_service_to_payment)",
+            "name": "median_days_service_to_payment"
+          },
+          {
+            "expr": "MEASURE(clearinghouse_hold_count)",
+            "name": "clearinghouse_hold_count"
+          },
+          {
+            "expr": "MEASURE(clearinghouse_hold_rate)",
+            "name": "clearinghouse_hold_rate"
+          },
+          {
+            "expr": "MEASURE(auto_release_count)",
+            "name": "auto_release_count"
+          },
+          {
+            "expr": "MEASURE(auto_release_rate)",
+            "name": "auto_release_rate"
+          }
+        ],
+        "source": "workspace.dental_claims.claims_trend_metrics",
+        "version": "1.1"
+      },
+      "displayName": "Claim Rejection Metrics (Complete Months)",
+      "name": "claims_metrics_filtered"
+    }
+  ],
+  "pages": [
+    {
+      "displayName": "Practice Performance",
+      "layout": [
+        {
+          "position": {
+            "height": 6,
+            "width": 12,
+            "x": 0,
+            "y": 0
+          },
+          "widget": {
+            "name": "rejection_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`service_month`",
+                      "name": "service_month"
+                    },
+                    {
+                      "expression": "MEASURE(`initial_rejection_rate`)",
+                      "name": "measure(initial_rejection_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`denial_rate`)",
+                      "name": "measure(denial_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`combined_adverse_claim_rate`)",
+                      "name": "measure(combined_adverse_claim_rate)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "x": {
+                  "axis": {
+                    "title": "Service Month"
+                  },
+                  "fieldName": "service_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Rate"
+                  },
+                  "fields": [
+                    {
+                      "displayName": "Initial Rejection Rate",
+                      "fieldName": "measure(initial_rejection_rate)"
+                    },
+                    {
+                      "displayName": "Denial Rate",
+                      "fieldName": "measure(denial_rate)"
+                    },
+                    {
+                      "displayName": "Combined Adverse Rate",
+                      "fieldName": "measure(combined_adverse_claim_rate)"
+                    }
+                  ],
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Claim Rejection Rate Trend"
+              },
+              "version": 3,
+              "widgetType": "line"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 3,
+            "width": 3,
+            "x": 0,
+            "y": 6
+          },
+          "widget": {
+            "name": "total_claims",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`claim_count`)",
+                      "name": "measure(claim_count)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(claim_count)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 0,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Claims"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 3,
+            "width": 3,
+            "x": 3,
+            "y": 6
+          },
+          "widget": {
+            "name": "avg_rejection_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`initial_rejection_rate`)",
+                      "name": "measure(initial_rejection_rate)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(initial_rejection_rate)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Rejection Rate"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 3,
+            "width": 3,
+            "x": 6,
+            "y": 6
+          },
+          "widget": {
+            "name": "clean_submission_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`clean_submission_rate`)",
+                      "name": "measure(clean_submission_rate)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(clean_submission_rate)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Clean Submission Rate"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 3,
+            "width": 3,
+            "x": 9,
+            "y": 6
+          },
+          "widget": {
+            "name": "avg_days_adjudication",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`average_days_to_adjudication`)",
+                      "name": "measure(average_days_to_adjudication)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(average_days_to_adjudication)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Days to Adjudication"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 8,
+            "width": 12,
+            "x": 0,
+            "y": 9
+          },
+          "widget": {
+            "name": "practice_ranking",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`submitting_organization_name`",
+                      "name": "submitting_organization_name"
+                    },
+                    {
+                      "expression": "MEASURE(`claim_count`)",
+                      "name": "measure(claim_count)"
+                    },
+                    {
+                      "expression": "MEASURE(`initial_rejection_rate`)",
+                      "name": "measure(initial_rejection_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`denial_rate`)",
+                      "name": "measure(denial_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`clean_submission_rate`)",
+                      "name": "measure(clean_submission_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`resubmission_rate`)",
+                      "name": "measure(resubmission_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`average_days_to_adjudication`)",
+                      "name": "measure(average_days_to_adjudication)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "displayName": "Practice Name",
+                    "fieldName": "submitting_organization_name"
+                  },
+                  {
+                    "displayName": "Total Claims",
+                    "fieldName": "measure(claim_count)",
+                    "format": {
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "places": 0,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  },
+                  {
+                    "displayName": "Rejection Rate",
+                    "fieldName": "measure(initial_rejection_rate)",
+                    "format": {
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-percent"
+                    }
+                  },
+                  {
+                    "displayName": "Denial Rate",
+                    "fieldName": "measure(denial_rate)",
+                    "format": {
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-percent"
+                    }
+                  },
+                  {
+                    "displayName": "Clean Submission Rate",
+                    "fieldName": "measure(clean_submission_rate)",
+                    "format": {
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-percent"
+                    }
+                  },
+                  {
+                    "displayName": "Resubmission Rate",
+                    "fieldName": "measure(resubmission_rate)",
+                    "format": {
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-percent"
+                    }
+                  },
+                  {
+                    "displayName": "Avg Days to Adj.",
+                    "fieldName": "measure(average_days_to_adjudication)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column",
+                    "field": {
+                      "index": 2
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Practice Performance Ranking"
+              },
+              "version": 2,
+              "widgetType": "table"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 7,
+            "width": 6,
+            "x": 0,
+            "y": 17
+          },
+          "widget": {
+            "name": "rejection_by_category",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`initial_rejection_category`",
+                      "name": "initial_rejection_category"
+                    },
+                    {
+                      "expression": "MEASURE(`initial_rejection_count`)",
+                      "name": "measure(initial_rejection_count)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`initial_rejection_category` IS NOT NULL"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "x": {
+                  "axis": {
+                    "labelAngle": 45,
+                    "title": "Rejection Category"
+                  },
+                  "fieldName": "initial_rejection_category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Rejection Count"
+                  },
+                  "fieldName": "measure(initial_rejection_count)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 0,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Rejections by Category"
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 7,
+            "width": 6,
+            "x": 6,
+            "y": 17
+          },
+          "widget": {
+            "name": "claims_by_volume",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`submitting_organization_name`",
+                      "name": "submitting_organization_name"
+                    },
+                    {
+                      "expression": "`service_month`",
+                      "name": "service_month"
+                    },
+                    {
+                      "expression": "MEASURE(`claim_count`)",
+                      "name": "measure(claim_count)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "color": {
+                  "fieldName": "submitting_organization_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "x": {
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "fieldName": "service_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Claim Count"
+                  },
+                  "fieldName": "measure(claim_count)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 0,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly Claim Volume by Practice"
+              },
+              "mark": {
+                "layout": "stack"
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        }
+      ],
+      "layoutVersion": "GRID_V1",
+      "name": "460815e1",
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "displayName": "Payer Performance",
+      "layout": [
+        {
+          "position": {
+            "height": 6,
+            "width": 12,
+            "x": 0,
+            "y": 0
+          },
+          "widget": {
+            "name": "payer_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`payer_name`",
+                      "name": "payer_name"
+                    },
+                    {
+                      "expression": "`service_month`",
+                      "name": "service_month"
+                    },
+                    {
+                      "expression": "MEASURE(`initial_rejection_rate`)",
+                      "name": "measure(initial_rejection_rate)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "color": {
+                  "fieldName": "payer_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "x": {
+                  "axis": {
+                    "title": "Service Month"
+                  },
+                  "fieldName": "service_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Rejection Rate"
+                  },
+                  "fieldName": "measure(initial_rejection_rate)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Payer Rejection Rate Trend"
+              },
+              "version": 3,
+              "widgetType": "line"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 3,
+            "width": 3,
+            "x": 0,
+            "y": 6
+          },
+          "widget": {
+            "name": "payer_claims",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`claim_count`)",
+                      "name": "measure(claim_count)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(claim_count)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 0,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Payer Claims"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 3,
+            "width": 3,
+            "x": 3,
+            "y": 6
+          },
+          "widget": {
+            "name": "payer_rejection_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`initial_rejection_rate`)",
+                      "name": "measure(initial_rejection_rate)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(initial_rejection_rate)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Payer Rejection Rate"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 3,
+            "width": 3,
+            "x": 6,
+            "y": 6
+          },
+          "widget": {
+            "name": "payer_denial_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`denial_rate`)",
+                      "name": "measure(denial_rate)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(denial_rate)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Payer Denial Rate"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 3,
+            "width": 3,
+            "x": 9,
+            "y": 6
+          },
+          "widget": {
+            "name": "payer_adj_days",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`average_days_to_adjudication`)",
+                      "name": "measure(average_days_to_adjudication)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(average_days_to_adjudication)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Days to Pay"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 8,
+            "width": 12,
+            "x": 0,
+            "y": 9
+          },
+          "widget": {
+            "name": "payer_ranking",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`payer_name`",
+                      "name": "payer_name"
+                    },
+                    {
+                      "expression": "`payer_size_tier`",
+                      "name": "payer_size_tier"
+                    },
+                    {
+                      "expression": "MEASURE(`claim_count`)",
+                      "name": "measure(claim_count)"
+                    },
+                    {
+                      "expression": "MEASURE(`initial_rejection_rate`)",
+                      "name": "measure(initial_rejection_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`denial_rate`)",
+                      "name": "measure(denial_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`combined_adverse_claim_rate`)",
+                      "name": "measure(combined_adverse_claim_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`average_days_to_adjudication`)",
+                      "name": "measure(average_days_to_adjudication)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "displayName": "Payer Name",
+                    "fieldName": "payer_name"
+                  },
+                  {
+                    "displayName": "Size Tier",
+                    "fieldName": "payer_size_tier"
+                  },
+                  {
+                    "displayName": "Total Claims",
+                    "fieldName": "measure(claim_count)",
+                    "format": {
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "places": 0,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  },
+                  {
+                    "displayName": "Rejection Rate",
+                    "fieldName": "measure(initial_rejection_rate)",
+                    "format": {
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-percent"
+                    }
+                  },
+                  {
+                    "displayName": "Denial Rate",
+                    "fieldName": "measure(denial_rate)",
+                    "format": {
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-percent"
+                    }
+                  },
+                  {
+                    "displayName": "Combined Adverse Rate",
+                    "fieldName": "measure(combined_adverse_claim_rate)",
+                    "format": {
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-percent"
+                    }
+                  },
+                  {
+                    "displayName": "Avg Days to Pay",
+                    "fieldName": "measure(average_days_to_adjudication)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column",
+                    "field": {
+                      "index": 3
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Payer Performance Ranking"
+              },
+              "version": 2,
+              "widgetType": "table"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 7,
+            "width": 6,
+            "x": 0,
+            "y": 17
+          },
+          "widget": {
+            "name": "denial_by_reason",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`denial_reason_category`",
+                      "name": "denial_reason_category"
+                    },
+                    {
+                      "expression": "MEASURE(`denial_count`)",
+                      "name": "measure(denial_count)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`denial_reason_category` IS NOT NULL"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "x": {
+                  "axis": {
+                    "labelAngle": 45,
+                    "title": "Denial Reason"
+                  },
+                  "fieldName": "denial_reason_category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Denial Count"
+                  },
+                  "fieldName": "measure(denial_count)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 0,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Denials by Reason Category"
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 7,
+            "width": 6,
+            "x": 6,
+            "y": 17
+          },
+          "widget": {
+            "name": "payer_volume",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`payer_name`",
+                      "name": "payer_name"
+                    },
+                    {
+                      "expression": "`service_month`",
+                      "name": "service_month"
+                    },
+                    {
+                      "expression": "MEASURE(`claim_count`)",
+                      "name": "measure(claim_count)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "color": {
+                  "fieldName": "payer_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "x": {
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "fieldName": "service_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Claim Count"
+                  },
+                  "fieldName": "measure(claim_count)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 0,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly Claim Volume by Payer"
+              },
+              "mark": {
+                "layout": "stack"
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        }
+      ],
+      "layoutVersion": "GRID_V1",
+      "name": "payer_performance",
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "name": "claim_timeline",
+      "displayName": "Claim Timeline",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          },
+          "widget": {
+            "name": "tl_service_to_received",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`average_days_service_to_received`)",
+                      "name": "measure(average_days_service_to_received)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(average_days_service_to_received)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Days Service \u2192 Clearinghouse"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          },
+          "widget": {
+            "name": "tl_received_to_payer",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`average_days_received_to_payer_submission`)",
+                      "name": "measure(average_days_received_to_payer_submission)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(average_days_received_to_payer_submission)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Days Clearinghouse \u2192 Payer"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          },
+          "widget": {
+            "name": "tl_payer_to_payment",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`average_days_payer_submission_to_payment`)",
+                      "name": "measure(average_days_payer_submission_to_payment)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(average_days_payer_submission_to_payment)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Days Payer \u2192 Payment"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          },
+          "widget": {
+            "name": "tl_service_to_payment",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`average_days_service_to_payment`)",
+                      "name": "measure(average_days_service_to_payment)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(average_days_service_to_payment)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Days Service \u2192 Payment"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 6
+          },
+          "widget": {
+            "name": "tl_stage_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`service_month`",
+                      "name": "service_month"
+                    },
+                    {
+                      "expression": "MEASURE(`average_days_service_to_received`)",
+                      "name": "measure(average_days_service_to_received)"
+                    },
+                    {
+                      "expression": "MEASURE(`average_days_received_to_payer_submission`)",
+                      "name": "measure(average_days_received_to_payer_submission)"
+                    },
+                    {
+                      "expression": "MEASURE(`average_days_payer_submission_to_payment`)",
+                      "name": "measure(average_days_payer_submission_to_payment)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "x": {
+                  "axis": {
+                    "title": "Service Month"
+                  },
+                  "fieldName": "service_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Average Days"
+                  },
+                  "fields": [
+                    {
+                      "displayName": "Service \u2192 Clearinghouse",
+                      "fieldName": "measure(average_days_service_to_received)"
+                    },
+                    {
+                      "displayName": "Clearinghouse \u2192 Payer",
+                      "fieldName": "measure(average_days_received_to_payer_submission)"
+                    },
+                    {
+                      "displayName": "Payer \u2192 Payment (paid claims)",
+                      "fieldName": "measure(average_days_payer_submission_to_payment)"
+                    }
+                  ],
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Days per Stage by Service Month",
+                "showDescription": true,
+                "description": "Recent service months understate payer \u2192 payment because unpaid claims are still open."
+              },
+              "version": 3,
+              "widgetType": "line"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 4,
+            "height": 3
+          },
+          "widget": {
+            "name": "tl_hold_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`clearinghouse_hold_rate`)",
+                      "name": "measure(clearinghouse_hold_rate)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(clearinghouse_hold_rate)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Clearinghouse Hold Rate"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 4,
+            "y": 9,
+            "width": 4,
+            "height": 3
+          },
+          "widget": {
+            "name": "tl_auto_release_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`auto_release_rate`)",
+                      "name": "measure(auto_release_rate)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(auto_release_rate)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Auto-Release Rate (of Held Claims)"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 8,
+            "y": 9,
+            "width": 4,
+            "height": 3
+          },
+          "widget": {
+            "name": "tl_median_service_to_payment",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "MEASURE(`median_days_service_to_payment`)",
+                      "name": "measure(median_days_service_to_payment)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(median_days_service_to_payment)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Median Days Service \u2192 Payment"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 7
+          },
+          "widget": {
+            "name": "tl_holds_by_reason",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`clearinghouse_hold_reason`",
+                      "name": "clearinghouse_hold_reason"
+                    },
+                    {
+                      "expression": "`clearinghouse_release_method`",
+                      "name": "clearinghouse_release_method"
+                    },
+                    {
+                      "expression": "MEASURE(`clearinghouse_hold_count`)",
+                      "name": "measure(clearinghouse_hold_count)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`clearinghouse_hold_reason` IS NOT NULL"
+                    },
+                    {
+                      "expression": "`clearinghouse_release_method` IS NOT NULL"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "x": {
+                  "axis": {
+                    "title": "Edit Category"
+                  },
+                  "fieldName": "clearinghouse_hold_reason",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Held Claims"
+                  },
+                  "fieldName": "measure(clearinghouse_hold_count)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 0,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "clearinghouse_release_method",
+                  "displayName": "Release",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "corrected_by_provider",
+                        "color": "#E9A23B"
+                      },
+                      {
+                        "value": "auto_released",
+                        "color": "#FF7E5C"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Clearinghouse Holds by Edit Category"
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 7
+          },
+          "widget": {
+            "name": "tl_outcomes_by_release",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`clearinghouse_release_method`",
+                      "name": "clearinghouse_release_method"
+                    },
+                    {
+                      "expression": "MEASURE(`initial_rejection_rate`)",
+                      "name": "measure(initial_rejection_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`denial_rate`)",
+                      "name": "measure(denial_rate)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`clearinghouse_release_method` IS NOT NULL"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "x": {
+                  "axis": {
+                    "title": "Clearinghouse Release"
+                  },
+                  "fieldName": "clearinghouse_release_method",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "passed_edits",
+                        "corrected_by_provider",
+                        "auto_released"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Rate"
+                  },
+                  "fields": [
+                    {
+                      "displayName": "Initial Rejection Rate",
+                      "fieldName": "measure(initial_rejection_rate)"
+                    },
+                    {
+                      "displayName": "Denial Rate",
+                      "fieldName": "measure(denial_rate)"
+                    }
+                  ],
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "mark": {
+                "layout": "group"
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Payer Outcomes by Clearinghouse Release"
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 12,
+            "height": 6
+          },
+          "widget": {
+            "name": "tl_payment_lag_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`payment_month`",
+                      "name": "payment_month"
+                    },
+                    {
+                      "expression": "MEASURE(`average_days_service_to_payment`)",
+                      "name": "measure(average_days_service_to_payment)"
+                    },
+                    {
+                      "expression": "MEASURE(`average_days_payer_submission_to_payment`)",
+                      "name": "measure(average_days_payer_submission_to_payment)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`payment_month` IS NOT NULL"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "x": {
+                  "axis": {
+                    "title": "Payment Month"
+                  },
+                  "fieldName": "payment_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Average Days"
+                  },
+                  "fields": [
+                    {
+                      "displayName": "Service \u2192 Payment",
+                      "fieldName": "measure(average_days_service_to_payment)"
+                    },
+                    {
+                      "displayName": "Payer \u2192 Payment",
+                      "fieldName": "measure(average_days_payer_submission_to_payment)"
+                    }
+                  ],
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Payment Lag by Payment Month"
+              },
+              "version": 3,
+              "widgetType": "line"
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 0,
+            "y": 25,
+            "width": 12,
+            "height": 8
+          },
+          "widget": {
+            "name": "tl_practice_intake",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims_metrics_filtered",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`submitting_organization_name`",
+                      "name": "submitting_organization_name"
+                    },
+                    {
+                      "expression": "MEASURE(`claim_count`)",
+                      "name": "measure(claim_count)"
+                    },
+                    {
+                      "expression": "MEASURE(`average_days_service_to_received`)",
+                      "name": "measure(average_days_service_to_received)"
+                    },
+                    {
+                      "expression": "MEASURE(`median_days_service_to_received`)",
+                      "name": "measure(median_days_service_to_received)"
+                    },
+                    {
+                      "expression": "MEASURE(`clearinghouse_hold_rate`)",
+                      "name": "measure(clearinghouse_hold_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`auto_release_rate`)",
+                      "name": "measure(auto_release_rate)"
+                    },
+                    {
+                      "expression": "MEASURE(`average_days_service_to_payment`)",
+                      "name": "measure(average_days_service_to_payment)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "data": {
+                "queryName": "main_query"
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "displayName": "Practice Name",
+                    "fieldName": "submitting_organization_name"
+                  },
+                  {
+                    "displayName": "Total Claims",
+                    "fieldName": "measure(claim_count)",
+                    "format": {
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "places": 0,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  },
+                  {
+                    "displayName": "Avg Days to Clearinghouse",
+                    "fieldName": "measure(average_days_service_to_received)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  },
+                  {
+                    "displayName": "Median Days to Clearinghouse",
+                    "fieldName": "measure(median_days_service_to_received)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  },
+                  {
+                    "displayName": "Hold Rate",
+                    "fieldName": "measure(clearinghouse_hold_rate)",
+                    "format": {
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-percent"
+                    }
+                  },
+                  {
+                    "displayName": "Auto-Release Rate",
+                    "fieldName": "measure(auto_release_rate)",
+                    "format": {
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-percent"
+                    }
+                  },
+                  {
+                    "displayName": "Avg Days Service \u2192 Payment",
+                    "fieldName": "measure(average_days_service_to_payment)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Practice Claim Intake Speed"
+              },
+              "version": 2,
+              "widgetType": "table"
+            }
+          }
+        }
+      ],
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "applyModeEnabled": false,
+    "theme": {
+      "canvasBackgroundColor": {
+        "dark": "#1A1D23",
+        "light": "#F5F7FA"
+      },
+      "fontColor": {
+        "dark": "#E5E7EB",
+        "light": "#1F2937"
+      },
+      "fontFamily": "Inter",
+      "fontSettings": {
+        "base": {
+          "fontSize": 13,
+          "fontWeight": 400
+        },
+        "fieldTitle": {
+          "fontSize": 12,
+          "fontWeight": 500,
+          "textCase": "TEXT_CASE_UPPERCASE"
+        },
+        "fieldValue": {
+          "fontSize": 14,
+          "fontWeight": 400
+        },
+        "widgetTitle": {
+          "fontSize": 15,
+          "fontWeight": 600,
+          "textCase": "TEXT_CASE_UNSPECIFIED"
+        }
+      },
+      "selectionColor": {
+        "dark": "#60A5FA",
+        "light": "#3B82F6"
+      },
+      "visualizationColors": [
+        "#3B82F6",
+        "#10B981",
+        "#F59E0B",
+        "#EF4444",
+        "#8B5CF6",
+        "#EC4899",
+        "#14B8A6",
+        "#F97316"
+      ],
+      "widgetBackgroundColor": {
+        "dark": "#252930",
+        "light": "#FFFFFF"
+      },
+      "widgetCornerRadius": 8,
+      "widgetHeaderAlignment": "LEFT",
+      "widgetMargin": 12,
+      "widgetPadding": 16,
+      "widgetShadow": 10
+    }
+  }
+}

@@ -1,0 +1,1787 @@
+{
+  "datasets": [
+    {
+      "catalog": "workspace",
+      "displayName": "Claims explorer",
+      "name": "claims01",
+      "queryLines": [
+        "SELECT\n",
+        "  fc.claim_id,\n",
+        "  fc.service_date,\n",
+        "  DATE_TRUNC('MONTH', fc.service_date) AS service_month,\n",
+        "  fc.claim_status,\n",
+        "  fc.billed_amount,\n",
+        "  fc.allowed_amount,\n",
+        "  fc.paid_amount,\n",
+        "  fc.primary_cdt_code,\n",
+        "  fc.days_service_to_received,\n",
+        "  fc.days_received_to_payer_submission,\n",
+        "  CASE WHEN fc.claim_status IN ('paid', 'partially_paid')\n",
+        "    THEN fc.days_service_to_adjudication END AS days_service_to_payment,\n",
+        "  CASE WHEN fc.clearinghouse_hold_reason IS NOT NULL THEN 1 ELSE 0 END AS clearinghouse_hold_flag,\n",
+        "  p.practice_id,\n",
+        "  p.practice_name,\n",
+        "  o.organization_name,\n",
+        "  o.organization_subtype,\n",
+        "  o.size_tier,\n",
+        "  CASE WHEN o.organization_type = 'dso' THEN 'DSO' ELSE 'Independent' END AS organization_segment,\n",
+        "  a.state AS practice_state\n",
+        "FROM fact_claim fc\n",
+        "JOIN dim_practice p\n",
+        "  ON fc.submitting_practice_key = p.practice_key\n",
+        "JOIN dim_organization o\n",
+        "  ON fc.submitting_organization_id = o.organization_id\n",
+        "JOIN dim_address a\n",
+        "  ON fc.service_address_key = a.address_key\n",
+        "WHERE fc.service_date >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -36)\n",
+        "  AND o.organization_type IN ('dso', 'practice')\n"
+      ],
+      "schema": "dental_claims"
+    },
+    {
+      "catalog": "workspace",
+      "displayName": "Monthly market share",
+      "name": "share001",
+      "queryLines": [
+        "WITH monthly_claims AS (\n",
+        "  SELECT\n",
+        "    DATE_TRUNC('MONTH', fc.service_date) AS service_month,\n",
+        "    CASE WHEN o.organization_type = 'dso' THEN 'DSO' ELSE 'Independent' END AS organization_segment,\n",
+        "    COUNT(*) AS claim_count\n",
+        "  FROM fact_claim fc\n",
+        "  JOIN dim_organization o\n",
+        "    ON fc.submitting_organization_id = o.organization_id\n",
+        "  WHERE fc.service_date >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -36)\n",
+        "    AND o.organization_type IN ('dso', 'practice')\n",
+        "  GROUP BY 1, 2\n",
+        "), monthly_totals AS (\n",
+        "  SELECT service_month, SUM(claim_count) AS total_claims\n",
+        "  FROM monthly_claims\n",
+        "  GROUP BY service_month\n",
+        ")\n",
+        "SELECT\n",
+        "  mc.service_month,\n",
+        "  mc.organization_segment,\n",
+        "  mc.claim_count,\n",
+        "  ROUND(100.0 * mc.claim_count / NULLIF(mt.total_claims, 0), 1) AS market_share_pct\n",
+        "FROM monthly_claims mc\n",
+        "JOIN monthly_totals mt USING (service_month)"
+      ],
+      "schema": "dental_claims"
+    },
+    {
+      "catalog": "workspace",
+      "displayName": "Latest month KPIs",
+      "name": "kpis0001",
+      "queryLines": [
+        "WITH latest AS (\n",
+        "  SELECT DATE_TRUNC('MONTH', MAX(service_date)) AS latest_month\n",
+        "  FROM fact_claim\n",
+        "), monthly AS (\n",
+        "  SELECT\n",
+        "    DATE_TRUNC('MONTH', fc.service_date) AS service_month,\n",
+        "    COUNT(*) AS claims,\n",
+        "    COUNT_IF(o.organization_type = 'dso') AS dso_claims\n",
+        "  FROM fact_claim fc\n",
+        "  JOIN dim_organization o\n",
+        "    ON fc.submitting_organization_id = o.organization_id\n",
+        "  WHERE o.organization_type IN ('dso', 'practice')\n",
+        "  GROUP BY 1\n",
+        ")\n",
+        "SELECT\n",
+        "  l.latest_month,\n",
+        "  current.claims AS latest_month_claims,\n",
+        "  ROUND(100.0 * (current.claims - prior.claims) / NULLIF(prior.claims, 0), 1) AS yoy_growth_pct,\n",
+        "  ROUND(100.0 * current.dso_claims / NULLIF(current.claims, 0), 1) AS dso_market_share_pct\n",
+        "FROM latest l\n",
+        "LEFT JOIN monthly current\n",
+        "  ON current.service_month = l.latest_month\n",
+        "LEFT JOIN monthly prior\n",
+        "  ON prior.service_month = ADD_MONTHS(l.latest_month, -12)"
+      ],
+      "schema": "dental_claims"
+    },
+    {
+      "catalog": "workspace",
+      "displayName": "DSO claims",
+      "name": "dsoclaim",
+      "queryLines": [
+        "SELECT\n",
+        "  fc.claim_id,\n",
+        "  fc.service_date,\n",
+        "  DATE_TRUNC('MONTH', fc.service_date) AS service_month,\n",
+        "  fc.billed_amount,\n",
+        "  p.practice_id,\n",
+        "  p.practice_name,\n",
+        "  o.organization_name,\n",
+        "  o.organization_subtype,\n",
+        "  o.size_tier,\n",
+        "  'DSO' AS organization_segment,\n",
+        "  a.state AS practice_state\n",
+        "FROM fact_claim fc\n",
+        "JOIN dim_practice p\n",
+        "  ON fc.submitting_practice_key = p.practice_key\n",
+        "JOIN dim_organization o\n",
+        "  ON fc.submitting_organization_id = o.organization_id\n",
+        "JOIN dim_address a\n",
+        "  ON fc.service_address_key = a.address_key\n",
+        "WHERE fc.service_date >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -36)\n",
+        "  AND o.organization_type = 'dso'"
+      ],
+      "schema": "dental_claims"
+    },
+    {
+      "catalog": "workspace",
+      "displayName": "Independent claims",
+      "name": "indclaim",
+      "queryLines": [
+        "SELECT\n",
+        "  fc.claim_id,\n",
+        "  fc.service_date,\n",
+        "  DATE_TRUNC('MONTH', fc.service_date) AS service_month,\n",
+        "  fc.billed_amount,\n",
+        "  p.practice_id,\n",
+        "  p.practice_name,\n",
+        "  o.organization_name,\n",
+        "  o.organization_subtype,\n",
+        "  o.size_tier,\n",
+        "  'Independent' AS organization_segment,\n",
+        "  a.state AS practice_state\n",
+        "FROM fact_claim fc\n",
+        "JOIN dim_practice p\n",
+        "  ON fc.submitting_practice_key = p.practice_key\n",
+        "JOIN dim_organization o\n",
+        "  ON fc.submitting_organization_id = o.organization_id\n",
+        "JOIN dim_address a\n",
+        "  ON fc.service_address_key = a.address_key\n",
+        "WHERE fc.service_date >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -36)\n",
+        "  AND o.organization_type = 'practice'"
+      ],
+      "schema": "dental_claims"
+    },
+    {
+      "catalog": "workspace",
+      "displayName": "Top 25 DSO practices",
+      "name": "topdso01",
+      "queryLines": [
+        "SELECT\n",
+        "  p.practice_name,\n",
+        "  o.organization_name AS dso_name,\n",
+        "  o.organization_subtype,\n",
+        "  COUNT(*) AS total_claims,\n",
+        "  ROUND(SUM(fc.billed_amount), 2) AS total_billed_amount,\n",
+        "  ROUND(AVG(fc.billed_amount), 2) AS avg_billed_amount,\n",
+        "  MIN(fc.service_date) AS first_claim_date,\n",
+        "  MAX(fc.service_date) AS last_claim_date\n",
+        "FROM fact_claim fc\n",
+        "JOIN dim_practice p\n",
+        "  ON fc.submitting_practice_key = p.practice_key\n",
+        "JOIN dim_organization o\n",
+        "  ON fc.submitting_organization_id = o.organization_id\n",
+        "WHERE o.organization_type = 'dso'\n",
+        "  AND fc.service_date >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -36)\n",
+        "GROUP BY p.practice_id, p.practice_name, o.organization_name, o.organization_subtype\n",
+        "ORDER BY total_claims DESC\n",
+        "LIMIT 25"
+      ],
+      "schema": "dental_claims"
+    },
+    {
+      "catalog": "workspace",
+      "displayName": "Top 25 independent practices",
+      "name": "topind01",
+      "queryLines": [
+        "SELECT\n",
+        "  p.practice_name,\n",
+        "  o.organization_name,\n",
+        "  o.organization_subtype,\n",
+        "  COUNT(*) AS total_claims,\n",
+        "  ROUND(SUM(fc.billed_amount), 2) AS total_billed_amount,\n",
+        "  ROUND(AVG(fc.billed_amount), 2) AS avg_billed_amount,\n",
+        "  MIN(fc.service_date) AS first_claim_date,\n",
+        "  MAX(fc.service_date) AS last_claim_date\n",
+        "FROM fact_claim fc\n",
+        "JOIN dim_practice p\n",
+        "  ON fc.submitting_practice_key = p.practice_key\n",
+        "JOIN dim_organization o\n",
+        "  ON fc.submitting_organization_id = o.organization_id\n",
+        "WHERE o.organization_type = 'practice'\n",
+        "  AND fc.service_date >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -36)\n",
+        "GROUP BY p.practice_id, p.practice_name, o.organization_name, o.organization_subtype\n",
+        "ORDER BY total_claims DESC\n",
+        "LIMIT 25"
+      ],
+      "schema": "dental_claims"
+    }
+  ],
+  "pages": [
+    {
+      "displayName": "Executive Summary",
+      "layout": [
+        {
+          "position": {
+            "height": 1,
+            "width": 12,
+            "x": 0,
+            "y": 0
+          },
+          "widget": {
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Dental Claims Explorer\n",
+                "Claims volume and DSO versus independent market dynamics. All data is synthetic."
+              ]
+            },
+            "name": "sumtitle"
+          }
+        },
+        {
+          "position": {
+            "height": 1,
+            "width": 4,
+            "x": 0,
+            "y": 1
+          },
+          "widget": {
+            "name": "sumseg01",
+            "queries": [
+              {
+                "name": "summary_segment_filter",
+                "query": {
+                  "datasetName": "claims01",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`organization_segment`",
+                      "name": "organization_segment"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "organization_segment_associativity"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "summary_share_segment_filter",
+                "query": {
+                  "datasetName": "share001",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`organization_segment`",
+                      "name": "organization_segment"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "organization_segment_associativity"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "fields": [
+                  {
+                    "displayName": "Market segment",
+                    "fieldName": "organization_segment",
+                    "queryName": "summary_segment_filter"
+                  },
+                  {
+                    "displayName": "Market segment",
+                    "fieldName": "organization_segment",
+                    "queryName": "summary_share_segment_filter"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Organization Type"
+              },
+              "version": 2,
+              "widgetType": "filter-multi-select"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 1,
+            "width": 4,
+            "x": 4,
+            "y": 1
+          },
+          "widget": {
+            "name": "sumstate",
+            "queries": [
+              {
+                "name": "summary_state_filter",
+                "query": {
+                  "datasetName": "claims01",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`practice_state`",
+                      "name": "practice_state"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "practice_state_associativity"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "fields": [
+                  {
+                    "displayName": "Practice state",
+                    "fieldName": "practice_state",
+                    "queryName": "summary_state_filter"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "State"
+              },
+              "version": 2,
+              "widgetType": "filter-multi-select"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 4,
+            "x": 0,
+            "y": 2
+          },
+          "widget": {
+            "name": "sumkpi01",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis0001",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "SUM(`latest_month_claims`)",
+                      "name": "latest_month_claims"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "value": {
+                  "displayName": "Claims",
+                  "fieldName": "latest_month_claims"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Latest Month Claims"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 4,
+            "x": 4,
+            "y": 2
+          },
+          "widget": {
+            "name": "sumkpi02",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis0001",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "SUM(`yoy_growth_pct`)",
+                      "name": "yoy_growth_pct"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "value": {
+                  "displayName": "YoY growth (%)",
+                  "fieldName": "yoy_growth_pct"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Year-over-Year Growth %"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 4,
+            "x": 8,
+            "y": 2
+          },
+          "widget": {
+            "name": "sumkpi03",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis0001",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "SUM(`dso_market_share_pct`)",
+                      "name": "dso_market_share_pct"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "value": {
+                  "displayName": "DSO share (%)",
+                  "fieldName": "dso_market_share_pct"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "DSO Market Share %"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 5,
+            "width": 12,
+            "x": 0,
+            "y": 6
+          },
+          "widget": {
+            "name": "sumtrend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims01",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`service_month`",
+                      "name": "service_month"
+                    },
+                    {
+                      "expression": "COUNT(DISTINCT `claim_id`)",
+                      "name": "total_claims"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "x": {
+                  "axis": {
+                    "title": "Service month"
+                  },
+                  "displayName": "Service month",
+                  "fieldName": "service_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Claims"
+                  },
+                  "displayName": "Claims",
+                  "fieldName": "total_claims",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly Claims Trend"
+              },
+              "mark": {
+                "colors": [
+                  "#077A9D"
+                ]
+              },
+              "version": 3,
+              "widgetType": "line"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 5,
+            "width": 12,
+            "x": 0,
+            "y": 11
+          },
+          "widget": {
+            "name": "sumshare",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "share001",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "expression": "`service_month`",
+                      "name": "service_month"
+                    },
+                    {
+                      "expression": "`organization_segment`",
+                      "name": "organization_segment"
+                    },
+                    {
+                      "expression": "`market_share_pct`",
+                      "name": "market_share_pct"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "color": {
+                  "displayName": "Organization type",
+                  "fieldName": "organization_segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "x": {
+                  "axis": {
+                    "title": "Service month"
+                  },
+                  "displayName": "Service month",
+                  "fieldName": "service_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Market share (%)"
+                  },
+                  "displayName": "Market share (%)",
+                  "fieldName": "market_share_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "DSO vs Independent Market Share"
+              },
+              "mark": {
+                "colors": [
+                  "#077A9D",
+                  "#FFAB00"
+                ]
+              },
+              "version": 3,
+              "widgetType": "line"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 4,
+            "x": 0,
+            "y": 4
+          },
+          "widget": {
+            "name": "sumlag01",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims01",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "AVG(`days_service_to_received`)",
+                      "name": "avg(days_service_to_received)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(days_service_to_received)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Days Service \u2192 Clearinghouse"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 4,
+            "x": 4,
+            "y": 4
+          },
+          "widget": {
+            "name": "sumlag02",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims01",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "AVG(`clearinghouse_hold_flag`)",
+                      "name": "avg(clearinghouse_hold_flag)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(clearinghouse_hold_flag)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Clearinghouse Hold Rate"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 4,
+            "x": 8,
+            "y": 4
+          },
+          "widget": {
+            "name": "sumlag03",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "claims01",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "AVG(`days_service_to_payment`)",
+                      "name": "avg(days_service_to_payment)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(days_service_to_payment)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Days Service \u2192 Payment"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        }
+      ],
+      "layoutVersion": "GRID_V1",
+      "name": "summary1",
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "displayName": "DSO Analysis",
+      "layout": [
+        {
+          "position": {
+            "height": 1,
+            "width": 12,
+            "x": 0,
+            "y": 0
+          },
+          "widget": {
+            "multilineTextboxSpec": {
+              "lines": [
+                "# DSO Analysis\n",
+                "Explore DSO claim activity by organization, size tier, and practice location."
+              ]
+            },
+            "name": "dsotitle"
+          }
+        },
+        {
+          "position": {
+            "height": 1,
+            "width": 4,
+            "x": 0,
+            "y": 1
+          },
+          "widget": {
+            "name": "dsoorg01",
+            "queries": [
+              {
+                "name": "dso_org_filter",
+                "query": {
+                  "datasetName": "dsoclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`organization_name`",
+                      "name": "organization_name"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "organization_name_associativity"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "fields": [
+                  {
+                    "displayName": "DSO",
+                    "fieldName": "organization_name",
+                    "queryName": "dso_org_filter"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "DSO / Group"
+              },
+              "version": 2,
+              "widgetType": "filter-multi-select"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 1,
+            "width": 4,
+            "x": 4,
+            "y": 1
+          },
+          "widget": {
+            "name": "dsostate",
+            "queries": [
+              {
+                "name": "dso_state_filter",
+                "query": {
+                  "datasetName": "dsoclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`practice_state`",
+                      "name": "practice_state"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "practice_state_associativity"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "fields": [
+                  {
+                    "displayName": "Practice state",
+                    "fieldName": "practice_state",
+                    "queryName": "dso_state_filter"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "State"
+              },
+              "version": 2,
+              "widgetType": "filter-multi-select"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 6,
+            "x": 0,
+            "y": 2
+          },
+          "widget": {
+            "name": "dsokpi01",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dsoclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "COUNT(DISTINCT CASE WHEN `organization_segment` = 'DSO' THEN `practice_id` END)",
+                      "name": "dso_practices"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "value": {
+                  "displayName": "DSO practices",
+                  "fieldName": "dso_practices"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "DSO Practices"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 6,
+            "x": 6,
+            "y": 2
+          },
+          "widget": {
+            "name": "dsokpi02",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dsoclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "COUNT(DISTINCT CASE WHEN `organization_segment` = 'DSO' THEN `claim_id` END)",
+                      "name": "dso_claims"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "value": {
+                  "displayName": "DSO claims",
+                  "fieldName": "dso_claims"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "DSO Claims"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 5,
+            "width": 8,
+            "x": 0,
+            "y": 4
+          },
+          "widget": {
+            "name": "dsotrend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dsoclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`service_month`",
+                      "name": "service_month"
+                    },
+                    {
+                      "expression": "`organization_name`",
+                      "name": "organization_name"
+                    },
+                    {
+                      "expression": "COUNT(DISTINCT CASE WHEN `organization_segment` = 'DSO' THEN `claim_id` END)",
+                      "name": "claim_count"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "color": {
+                  "displayName": "DSO",
+                  "fieldName": "organization_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "x": {
+                  "axis": {
+                    "title": "Service month"
+                  },
+                  "displayName": "Service month",
+                  "fieldName": "service_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Claims"
+                  },
+                  "displayName": "Claims",
+                  "fieldName": "claim_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "DSO Claims by Organization"
+              },
+              "version": 3,
+              "widgetType": "area"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 5,
+            "width": 4,
+            "x": 8,
+            "y": 4
+          },
+          "widget": {
+            "name": "dsotier1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dsoclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`size_tier`",
+                      "name": "size_tier"
+                    },
+                    {
+                      "expression": "COUNT(DISTINCT CASE WHEN `organization_segment` = 'DSO' THEN `claim_id` END)",
+                      "name": "claim_count"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "x": {
+                  "axis": {
+                    "title": "Size tier"
+                  },
+                  "displayName": "Size tier",
+                  "fieldName": "size_tier",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Claims"
+                  },
+                  "displayName": "Claims",
+                  "fieldName": "claim_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Claims by DSO Size Tier"
+              },
+              "mark": {
+                "colors": [
+                  "#077A9D"
+                ]
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 8,
+            "width": 12,
+            "x": 0,
+            "y": 9
+          },
+          "widget": {
+            "name": "dsotable",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "topdso01",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "expression": "`practice_name`",
+                      "name": "practice_name"
+                    },
+                    {
+                      "expression": "`dso_name`",
+                      "name": "dso_name"
+                    },
+                    {
+                      "expression": "`organization_subtype`",
+                      "name": "organization_subtype"
+                    },
+                    {
+                      "expression": "`total_claims`",
+                      "name": "total_claims"
+                    },
+                    {
+                      "expression": "`total_billed_amount`",
+                      "name": "total_billed_amount"
+                    },
+                    {
+                      "expression": "`avg_billed_amount`",
+                      "name": "avg_billed_amount"
+                    },
+                    {
+                      "expression": "`first_claim_date`",
+                      "name": "first_claim_date"
+                    },
+                    {
+                      "expression": "`last_claim_date`",
+                      "name": "last_claim_date"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "allowHTMLByDefault": false,
+              "condensed": true,
+              "encodings": {
+                "columns": [
+                  {
+                    "displayAs": "string",
+                    "displayName": "Practice",
+                    "fieldName": "practice_name",
+                    "order": 100000,
+                    "title": "Practice",
+                    "type": "string",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "string",
+                    "displayName": "DSO",
+                    "fieldName": "dso_name",
+                    "order": 100001,
+                    "title": "DSO",
+                    "type": "string",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "string",
+                    "displayName": "Type",
+                    "fieldName": "organization_subtype",
+                    "order": 100002,
+                    "title": "Type",
+                    "type": "string",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "number",
+                    "displayName": "Claims",
+                    "fieldName": "total_claims",
+                    "numberFormat": "0",
+                    "order": 100003,
+                    "title": "Claims",
+                    "type": "integer",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "number",
+                    "displayName": "Billed",
+                    "fieldName": "total_billed_amount",
+                    "numberFormat": "$0.00",
+                    "order": 100004,
+                    "title": "Billed",
+                    "type": "float",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "number",
+                    "displayName": "Avg / Claim",
+                    "fieldName": "avg_billed_amount",
+                    "numberFormat": "$0.00",
+                    "order": 100005,
+                    "title": "Avg / Claim",
+                    "type": "float",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "string",
+                    "displayName": "First Claim",
+                    "fieldName": "first_claim_date",
+                    "order": 100006,
+                    "title": "First Claim",
+                    "type": "date",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "string",
+                    "displayName": "Last Claim",
+                    "fieldName": "last_claim_date",
+                    "order": 100007,
+                    "title": "Last Claim",
+                    "type": "date",
+                    "visible": true
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 25 DSO Practices by Claim Volume"
+              },
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "version": 1,
+              "widgetType": "table",
+              "withRowNumber": true
+            }
+          }
+        }
+      ],
+      "layoutVersion": "GRID_V1",
+      "name": "dsopage1",
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "displayName": "Independent Practices",
+      "layout": [
+        {
+          "position": {
+            "height": 1,
+            "width": 12,
+            "x": 0,
+            "y": 0
+          },
+          "widget": {
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Independent Practice Analysis\n",
+                "Compare independent practice groups by volume, type, and billed amount."
+              ]
+            },
+            "name": "indtitle"
+          }
+        },
+        {
+          "position": {
+            "height": 1,
+            "width": 4,
+            "x": 0,
+            "y": 1
+          },
+          "widget": {
+            "name": "indorg01",
+            "queries": [
+              {
+                "name": "ind_org_filter",
+                "query": {
+                  "datasetName": "indclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`organization_name`",
+                      "name": "organization_name"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "organization_name_associativity"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "fields": [
+                  {
+                    "displayName": "Practice group",
+                    "fieldName": "organization_name",
+                    "queryName": "ind_org_filter"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Practice Group"
+              },
+              "version": 2,
+              "widgetType": "filter-multi-select"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 1,
+            "width": 4,
+            "x": 4,
+            "y": 1
+          },
+          "widget": {
+            "name": "indstate",
+            "queries": [
+              {
+                "name": "ind_state_filter",
+                "query": {
+                  "datasetName": "indclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`practice_state`",
+                      "name": "practice_state"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "practice_state_associativity"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "fields": [
+                  {
+                    "displayName": "Practice state",
+                    "fieldName": "practice_state",
+                    "queryName": "ind_state_filter"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "State"
+              },
+              "version": 2,
+              "widgetType": "filter-multi-select"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 6,
+            "x": 0,
+            "y": 2
+          },
+          "widget": {
+            "name": "indkpi01",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "indclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "COUNT(DISTINCT CASE WHEN `organization_segment` = 'Independent' THEN `practice_id` END)",
+                      "name": "independent_practices"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "value": {
+                  "displayName": "Independent practices",
+                  "fieldName": "independent_practices"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Independent Practices"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 6,
+            "x": 6,
+            "y": 2
+          },
+          "widget": {
+            "name": "indkpi02",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "indclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "COUNT(DISTINCT CASE WHEN `organization_segment` = 'Independent' THEN `claim_id` END)",
+                      "name": "independent_claims"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "value": {
+                  "displayName": "Independent claims",
+                  "fieldName": "independent_claims"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Independent Claims"
+              },
+              "version": 2,
+              "widgetType": "counter"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 5,
+            "width": 12,
+            "x": 0,
+            "y": 4
+          },
+          "widget": {
+            "name": "indtypes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "indclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`organization_subtype`",
+                      "name": "organization_subtype"
+                    },
+                    {
+                      "expression": "COUNT(DISTINCT CASE WHEN `organization_segment` = 'Independent' THEN `claim_id` END)",
+                      "name": "claim_count"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "x": {
+                  "axis": {
+                    "title": "Practice type"
+                  },
+                  "displayName": "Practice type",
+                  "fieldName": "organization_subtype",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Claims"
+                  },
+                  "displayName": "Claims",
+                  "fieldName": "claim_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Claims by Independent Practice Type"
+              },
+              "mark": {
+                "colors": [
+                  "#FFAB00"
+                ]
+              },
+              "version": 3,
+              "widgetType": "bar"
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 8,
+            "width": 12,
+            "x": 0,
+            "y": 9
+          },
+          "widget": {
+            "name": "indtable",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "topind01",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "expression": "`practice_name`",
+                      "name": "practice_name"
+                    },
+                    {
+                      "expression": "`organization_name`",
+                      "name": "organization_name"
+                    },
+                    {
+                      "expression": "`organization_subtype`",
+                      "name": "organization_subtype"
+                    },
+                    {
+                      "expression": "`total_claims`",
+                      "name": "total_claims"
+                    },
+                    {
+                      "expression": "`total_billed_amount`",
+                      "name": "total_billed_amount"
+                    },
+                    {
+                      "expression": "`avg_billed_amount`",
+                      "name": "avg_billed_amount"
+                    },
+                    {
+                      "expression": "`first_claim_date`",
+                      "name": "first_claim_date"
+                    },
+                    {
+                      "expression": "`last_claim_date`",
+                      "name": "last_claim_date"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "allowHTMLByDefault": false,
+              "condensed": true,
+              "encodings": {
+                "columns": [
+                  {
+                    "displayAs": "string",
+                    "displayName": "Practice",
+                    "fieldName": "practice_name",
+                    "order": 100000,
+                    "title": "Practice",
+                    "type": "string",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "string",
+                    "displayName": "Organization",
+                    "fieldName": "organization_name",
+                    "order": 100001,
+                    "title": "Organization",
+                    "type": "string",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "string",
+                    "displayName": "Type",
+                    "fieldName": "organization_subtype",
+                    "order": 100002,
+                    "title": "Type",
+                    "type": "string",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "number",
+                    "displayName": "Claims",
+                    "fieldName": "total_claims",
+                    "numberFormat": "0",
+                    "order": 100003,
+                    "title": "Claims",
+                    "type": "integer",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "number",
+                    "displayName": "Billed",
+                    "fieldName": "total_billed_amount",
+                    "numberFormat": "$0.00",
+                    "order": 100004,
+                    "title": "Billed",
+                    "type": "float",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "number",
+                    "displayName": "Avg / Claim",
+                    "fieldName": "avg_billed_amount",
+                    "numberFormat": "$0.00",
+                    "order": 100005,
+                    "title": "Avg / Claim",
+                    "type": "float",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "string",
+                    "displayName": "First Claim",
+                    "fieldName": "first_claim_date",
+                    "order": 100006,
+                    "title": "First Claim",
+                    "type": "date",
+                    "visible": true
+                  },
+                  {
+                    "displayAs": "string",
+                    "displayName": "Last Claim",
+                    "fieldName": "last_claim_date",
+                    "order": 100007,
+                    "title": "Last Claim",
+                    "type": "date",
+                    "visible": true
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 25 Independent Practices by Claim Volume"
+              },
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "version": 1,
+              "widgetType": "table",
+              "withRowNumber": true
+            }
+          }
+        },
+        {
+          "position": {
+            "height": 2,
+            "width": 12,
+            "x": 0,
+            "y": 17
+          },
+          "widget": {
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Reading the comparison\n",
+                "Use claim volume together with average billed amount. A high-volume location is not necessarily higher-value, and the synthetic data should not be treated as an external market benchmark."
+              ]
+            },
+            "name": "indnote1"
+          }
+        }
+      ],
+      "layoutVersion": "GRID_V1",
+      "name": "indpage1",
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "position": {
+            "height": 2,
+            "width": 1,
+            "x": 0,
+            "y": 0
+          },
+          "widget": {
+            "name": "3b1bcbf6",
+            "queries": [
+              {
+                "name": "dashboards/01f1761c1c4a14efbfa4e19e61914538/datasets/01f1761c1c4a1f5faed12a4250b84207_service_date",
+                "query": {
+                  "datasetName": "claims01",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`service_date`",
+                      "name": "service_date"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "service_date_associativity"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "dashboards/01f1761c1c4a14efbfa4e19e61914538/datasets/01f1761c1c4a1f95b737f3b89fa014f2_service_month",
+                "query": {
+                  "datasetName": "share001",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`service_month`",
+                      "name": "service_month"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "service_month_associativity"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "dashboards/01f1761c1c4a14efbfa4e19e61914538/datasets/01f1761c1c4a1fa592f7b1dace05d2b9_service_date",
+                "query": {
+                  "datasetName": "dsoclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`service_date`",
+                      "name": "service_date"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "service_date_associativity"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "dashboards/01f1761c1c4a14efbfa4e19e61914538/datasets/01f1761c1c4a1facadcab05195c9affa_service_date",
+                "query": {
+                  "datasetName": "indclaim",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "expression": "`service_date`",
+                      "name": "service_date"
+                    },
+                    {
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)",
+                      "name": "service_date_associativity"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "service_date",
+                    "queryName": "dashboards/01f1761c1c4a14efbfa4e19e61914538/datasets/01f1761c1c4a1f5faed12a4250b84207_service_date"
+                  },
+                  {
+                    "fieldName": "service_month",
+                    "queryName": "dashboards/01f1761c1c4a14efbfa4e19e61914538/datasets/01f1761c1c4a1f95b737f3b89fa014f2_service_month"
+                  },
+                  {
+                    "fieldName": "service_date",
+                    "queryName": "dashboards/01f1761c1c4a14efbfa4e19e61914538/datasets/01f1761c1c4a1fa592f7b1dace05d2b9_service_date"
+                  },
+                  {
+                    "fieldName": "service_date",
+                    "queryName": "dashboards/01f1761c1c4a14efbfa4e19e61914538/datasets/01f1761c1c4a1facadcab05195c9affa_service_date"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Service Date"
+              },
+              "version": 2,
+              "widgetType": "filter-date-range-picker"
+            }
+          }
+        }
+      ],
+      "layoutVersion": "GRID_V1",
+      "name": "c3368bfd",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS"
+    }
+  ]
+}

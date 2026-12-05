@@ -1,0 +1,2016 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive guide to the Databricks bundle in the Dental Synthetic Data Generator repository.">
+  <title>Databricks Bundle, Unpacked</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #667085;
+      --paper: #fbfaf7;
+      --surface: #ffffff;
+      --line: #dedbd3;
+      --red: #e5523f;
+      --red-dark: #b83428;
+      --blue: #2864dc;
+      --blue-soft: #eaf0ff;
+      --green: #087f5b;
+      --green-soft: #e8f7f1;
+      --amber: #a35b00;
+      --amber-soft: #fff3d6;
+      --violet: #6d4aff;
+      --violet-soft: #f0edff;
+      --code: #111827;
+      --shadow: 0 18px 50px rgba(23, 32, 51, .08);
+      --radius: 18px;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 88% 2%, rgba(229, 82, 63, .10), transparent 26rem),
+        var(--paper);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    code { font-family: var(--mono); }
+
+    .progress {
+      position: fixed;
+      z-index: 100;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--red), #f5a443);
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 66px;
+      padding: 0 5vw;
+      border-bottom: 1px solid rgba(222, 219, 211, .85);
+      background: rgba(251, 250, 247, .92);
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 9px;
+      color: white;
+      background: var(--red);
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+    .topnav { display: flex; gap: 24px; }
+    .topnav a {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .topnav a:hover { color: var(--ink); }
+
+    .wrap {
+      width: min(1160px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+    .hero {
+      display: grid;
+      min-height: 670px;
+      padding: 100px 0 80px;
+      place-items: center;
+      text-align: center;
+    }
+    h1 {
+      max-width: 900px;
+      margin: 0 auto;
+      font-size: clamp(54px, 8vw, 100px);
+      line-height: .94;
+      letter-spacing: -.065em;
+    }
+    .hero .lede {
+      max-width: 720px;
+      margin: 30px auto 42px;
+      color: var(--muted);
+      font-size: clamp(18px, 2.2vw, 23px);
+      line-height: 1.55;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      color: white;
+      background: var(--ink);
+      font-weight: 750;
+      text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(23, 32, 51, .16); }
+    .button.secondary { color: var(--ink); background: transparent; }
+
+    section { padding: 96px 0; }
+    .section-kicker {
+      margin: 0 0 12px;
+      color: var(--red-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h2 {
+      max-width: 800px;
+      margin: 0 0 22px;
+      font-size: clamp(38px, 5vw, 64px);
+      line-height: 1.03;
+      letter-spacing: -.045em;
+    }
+    .section-intro {
+      max-width: 710px;
+      margin: 0 0 42px;
+      color: var(--muted);
+      font-size: 19px;
+    }
+
+    .concept-diagram {
+      display: grid;
+      grid-template-columns: 1fr 64px 1.2fr 64px 1fr;
+      align-items: center;
+      margin-top: 48px;
+    }
+    .concept-card {
+      min-height: 210px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      text-align: left;
+    }
+    .concept-card strong {
+      display: block;
+      margin: 12px 0 6px;
+      font-size: 22px;
+      letter-spacing: -.025em;
+    }
+    .concept-card p { margin: 0; color: var(--muted); }
+    .concept-card.center { border-color: rgba(229, 82, 63, .45); background: #fff9f7; }
+    .diagram-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--blue-soft);
+      font-family: var(--mono);
+      font-weight: 800;
+    }
+    .center .diagram-icon { color: var(--red-dark); background: #ffe8e3; }
+    .arrow {
+      position: relative;
+      height: 2px;
+      background: var(--line);
+    }
+    .arrow::after {
+      position: absolute;
+      top: -4px;
+      right: -1px;
+      width: 8px;
+      height: 8px;
+      border-top: 2px solid var(--line);
+      border-right: 2px solid var(--line);
+      content: "";
+      transform: rotate(45deg);
+    }
+
+    .callout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      margin-top: 28px;
+      padding: 20px 22px;
+      border: 1px solid #f2d69a;
+      border-radius: 14px;
+      background: var(--amber-soft);
+    }
+    .callout-sign {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--amber);
+      font-weight: 900;
+    }
+    .callout p { margin: 0; }
+
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .inventory-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 196px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .inventory-card::after {
+      position: absolute;
+      right: -18px;
+      bottom: -35px;
+      color: rgba(23, 32, 51, .045);
+      content: attr(data-count);
+      font-size: 126px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .pill {
+      display: inline-flex;
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: var(--blue-soft);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .pill.runtime { color: var(--green); background: var(--green-soft); }
+    .pill.manual { color: var(--amber); background: var(--amber-soft); }
+    .pill.synced { color: var(--violet); background: var(--violet-soft); }
+    .inventory-card h3 { margin: 30px 0 4px; font-size: 27px; letter-spacing: -.03em; }
+    .inventory-card p { position: relative; z-index: 1; margin: 0; color: var(--muted); font-size: 14px; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .legend i { width: 9px; height: 9px; border-radius: 3px; background: var(--blue); }
+    .legend .runtime { background: var(--green); }
+    .legend .synced { background: var(--violet); }
+    .legend .manual { background: var(--amber); }
+
+    .walkthrough-shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      overflow: hidden;
+      min-height: 590px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .step-nav {
+      padding: 18px;
+      border-right: 1px solid var(--line);
+      background: #f5f3ef;
+    }
+    .step-nav button {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      width: 100%;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 0;
+      border-radius: 11px;
+      color: var(--muted);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .step-nav button:hover { background: rgba(255, 255, 255, .8); }
+    .step-nav button[aria-selected="true"] { color: var(--ink); background: white; box-shadow: 0 4px 16px rgba(23, 32, 51, .07); }
+    .step-number {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    [aria-selected="true"] .step-number { border-color: var(--red); color: white; background: var(--red); }
+    .step-label { font-size: 14px; font-weight: 730; }
+    .step-content { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+    .step-explanation { padding: 28px 30px 22px; border-bottom: 1px solid var(--line); }
+    .step-explanation h3 { margin: 0 0 7px; font-size: 26px; letter-spacing: -.025em; }
+    .step-explanation p { max-width: 720px; margin: 0; color: var(--muted); }
+    .code-window { min-width: 0; padding: 0; color: #d7deea; background: var(--code); }
+    .code-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 46px;
+      padding: 0 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+      color: #93a0b5;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots i { width: 9px; height: 9px; border-radius: 50%; background: #364156; }
+    pre {
+      overflow: auto;
+      min-height: 375px;
+      margin: 0;
+      padding: 25px 26px 34px;
+      font: 13px/1.75 var(--mono);
+      tab-size: 2;
+    }
+    .key { color: #8cc8ff; }
+    .value { color: #ffd479; }
+    .var { color: #c4a8ff; }
+    .comment { color: #77849a; }
+    .focus-line {
+      display: inline-block;
+      width: calc(100% + 20px);
+      margin-left: -10px;
+      padding-left: 10px;
+      border-left: 2px solid #ff6b5a;
+      background: rgba(229, 82, 63, .12);
+    }
+
+    .simulator {
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .controls { padding: 30px; border-right: 1px solid var(--line); }
+    .controls h3 { margin: 0 0 7px; font-size: 26px; }
+    .controls > p { margin: 0 0 28px; color: var(--muted); }
+    label {
+      display: block;
+      margin-top: 17px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    input {
+      width: 100%;
+      margin-top: 7px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      color: var(--ink);
+      background: #fbfaf7;
+      font-family: var(--mono);
+    }
+    input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(40, 100, 220, .12); }
+    .preview { padding: 30px; background: #f7f9fc; }
+    .preview-title { margin-bottom: 18px; color: var(--muted); font-size: 13px; font-weight: 800; text-transform: uppercase; }
+    .preview-stack { display: grid; gap: 11px; }
+    .preview-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 14px;
+      padding: 13px 15px;
+      border: 1px solid #e3e8f0;
+      border-radius: 11px;
+      background: white;
+    }
+    .preview-row span:first-child { color: var(--muted); font-size: 13px; }
+    .preview-row code { overflow-wrap: anywhere; color: var(--ink); font-size: 13px; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 34px;
+      margin-top: 42px;
+      counter-reset: flow;
+    }
+    .flow-step {
+      position: relative;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      counter-increment: flow;
+    }
+    .flow-step::before {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 30px;
+      place-items: center;
+      border-radius: 8px;
+      color: white;
+      background: var(--ink);
+      content: counter(flow);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .flow-step:not(:last-child)::after {
+      position: absolute;
+      top: 37px;
+      right: -35px;
+      width: 34px;
+      border-top: 1px dashed #a7afbc;
+      content: "";
+    }
+    .flow-step h3 { margin: 0 0 6px; font-size: 18px; }
+    .flow-step p { margin: 0; color: var(--muted); font-size: 14px; }
+    .command {
+      display: block;
+      margin-top: 14px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      color: #dce6f6;
+      background: var(--code);
+      font: 11px/1.5 var(--mono);
+      overflow-wrap: anywhere;
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 42px;
+    }
+    details {
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+    }
+    summary { font-weight: 750; cursor: pointer; }
+    details p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+
+    .answer-banner {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 22px;
+      align-items: start;
+      margin: 38px 0 24px;
+      padding: 26px 28px;
+      border: 1px solid rgba(8, 127, 91, .25);
+      border-radius: var(--radius);
+      background: var(--green-soft);
+    }
+    .answer-word {
+      display: grid;
+      width: 62px;
+      height: 62px;
+      place-items: center;
+      border-radius: 17px;
+      color: white;
+      background: var(--green);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+    .answer-banner h3 { margin: 1px 0 5px; font-size: 24px; letter-spacing: -.025em; }
+    .answer-banner p { margin: 0; color: #35675a; }
+
+    .boundary {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: stretch;
+      margin: 24px 0 64px;
+    }
+    .boundary-card {
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .boundary-card.bundle-side { border-color: rgba(109, 74, 255, .28); background: var(--violet-soft); }
+    .boundary-label {
+      display: block;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .boundary-card h3 { margin: 0 0 7px; font-size: 25px; letter-spacing: -.03em; }
+    .boundary-card p { margin: 0; color: var(--muted); }
+    .boundary-card ul { margin: 18px 0 0; padding: 0; list-style: none; }
+    .boundary-card li {
+      padding: 8px 0;
+      border-top: 1px solid rgba(102, 112, 133, .16);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .boundary-card li::before { margin-right: 9px; color: var(--green); content: "✓"; font-weight: 900; }
+    .boundary-arrow {
+      display: grid;
+      width: 46px;
+      place-items: center;
+      color: var(--muted);
+      font-size: 25px;
+    }
+
+    .asset-studio {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      overflow: hidden;
+      margin-top: 38px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .asset-tabs {
+      padding: 18px;
+      border-right: 1px solid var(--line);
+      background: #f5f3ef;
+    }
+    .asset-tabs button {
+      display: block;
+      width: 100%;
+      margin-bottom: 7px;
+      padding: 14px;
+      border: 0;
+      border-radius: 11px;
+      color: var(--muted);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .asset-tabs button:hover { background: rgba(255, 255, 255, .8); }
+    .asset-tabs button[aria-selected="true"] {
+      color: var(--ink);
+      background: white;
+      box-shadow: 0 4px 16px rgba(23, 32, 51, .07);
+    }
+    .asset-tabs strong { display: block; font-size: 14px; }
+    .asset-tabs small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .asset-panel { min-width: 0; padding: 30px; }
+    .asset-panel-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 22px;
+      align-items: flex-start;
+      margin-bottom: 26px;
+    }
+    .asset-panel h3 { margin: 0 0 6px; font-size: 29px; letter-spacing: -.035em; }
+    .asset-panel-top p { max-width: 620px; margin: 0; color: var(--muted); }
+    .asset-stage {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: var(--violet);
+      background: var(--violet-soft);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .responsibility-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .responsibility {
+      min-height: 135px;
+      padding: 16px;
+      border: 1px solid #e6e3dc;
+      border-radius: 12px;
+      background: #fbfaf7;
+    }
+    .responsibility span {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .responsibility p { margin: 0; font-size: 13px; line-height: 1.5; }
+    .mini-code {
+      overflow: auto;
+      min-height: auto;
+      padding: 18px 20px;
+      border-radius: 12px;
+      color: #d7deea;
+      background: var(--code);
+      font: 12px/1.65 var(--mono);
+    }
+
+    .lane {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .lane::before {
+      position: absolute;
+      z-index: 0;
+      top: 26px;
+      left: 5%;
+      right: 5%;
+      border-top: 2px dashed #c9c6be;
+      content: "";
+    }
+    .lane-step { position: relative; z-index: 1; text-align: center; }
+    .lane-dot {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 13px;
+      place-items: center;
+      border: 6px solid var(--paper);
+      border-radius: 50%;
+      color: white;
+      background: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .lane-step.dev .lane-dot { background: var(--blue); }
+    .lane-step.prod .lane-dot { background: var(--green); }
+    .lane-step h3 { margin: 0 0 5px; font-size: 15px; }
+    .lane-step p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .lane-step code { display: block; margin-top: 7px; color: var(--violet); font-size: 10px; overflow-wrap: anywhere; }
+
+    .workflow-note {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 46px;
+    }
+    .workflow-note article {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+    }
+    .workflow-note h3 { margin: 0 0 7px; font-size: 18px; }
+    .workflow-note p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .tool-verdict {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: start;
+      margin: 38px 0 52px;
+      padding: 28px;
+      border: 1px solid rgba(40, 100, 220, .24);
+      border-radius: var(--radius);
+      background: var(--blue-soft);
+    }
+    .tool-verdict-icon {
+      display: grid;
+      width: 64px;
+      height: 64px;
+      place-items: center;
+      border-radius: 17px;
+      color: white;
+      background: var(--blue);
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .tool-verdict h3 { margin: 0 0 6px; font-size: 25px; letter-spacing: -.03em; }
+    .tool-verdict p { margin: 0; color: #365a99; }
+
+    .tool-topology {
+      display: grid;
+      grid-template-columns: 1fr 54px .72fr 54px 1.25fr;
+      gap: 10px;
+      align-items: stretch;
+      margin-top: 38px;
+    }
+    .tool-node {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .tool-node.source { border-color: rgba(23, 32, 51, .32); }
+    .tool-node h3 { margin: 12px 0 5px; font-size: 23px; letter-spacing: -.03em; }
+    .tool-node > p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .tool-node ul { margin: 0; padding: 0; list-style: none; }
+    .tool-node li {
+      padding: 8px 0;
+      border-top: 1px solid rgba(102, 112, 133, .16);
+      font-size: 13px;
+    }
+    .tool-badge {
+      display: inline-flex;
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: var(--blue-soft);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .tool-node.source .tool-badge { color: white; background: var(--ink); }
+    .tool-connector {
+      display: grid;
+      place-items: center;
+      color: #9299a6;
+      font-size: 24px;
+    }
+    .workspace-stack { display: grid; gap: 9px; margin-top: 16px; }
+    .workspace {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 11px;
+      border: 1px solid #e5e2da;
+      border-radius: 11px;
+      background: #fbfaf7;
+    }
+    .workspace strong { display: block; font-size: 13px; }
+    .workspace small { display: block; color: var(--muted); font-size: 11px; }
+    .workspace-name {
+      display: grid;
+      height: 36px;
+      place-items: center;
+      border-radius: 8px;
+      color: white;
+      background: var(--blue);
+      font: 800 10px var(--mono);
+    }
+    .workspace.uat .workspace-name { background: var(--amber); }
+    .workspace.prod .workspace-name { background: var(--green); }
+
+    .authoring-table {
+      width: 100%;
+      margin-top: 34px;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .authoring-table th,
+    .authoring-table td { padding: 17px 18px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .authoring-table tr:last-child td { border-bottom: 0; }
+    .authoring-table th {
+      color: var(--muted);
+      background: #f5f3ef;
+      font-size: 11px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .authoring-table td { font-size: 14px; }
+    .authoring-table td:first-child { width: 22%; font-weight: 800; }
+    .authoring-table td:nth-child(2) { width: 26%; color: var(--blue); font-weight: 720; }
+    .authoring-table td:nth-child(3) { color: var(--muted); }
+    .activity-row { cursor: pointer; transition: background .16s ease; }
+    .activity-row:hover,
+    .activity-row:has(.activity-toggle[aria-expanded="true"]) { background: #f8f9fc; }
+    .activity-toggle {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0;
+      border: 0;
+      color: var(--ink);
+      background: transparent;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
+    .activity-chevron {
+      display: grid;
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      border-radius: 7px;
+      color: var(--blue);
+      background: var(--blue-soft);
+      transition: color .18s ease, background .18s ease;
+    }
+    .activity-toggle[aria-expanded="true"] .activity-chevron { color: white; background: var(--blue); }
+    .activity-detail[hidden] { display: none; }
+    .activity-detail td {
+      padding: 0 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #f8f9fc;
+    }
+    .activity-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px;
+      padding: 18px;
+      border: 1px solid #e2e7f0;
+      border-radius: 13px;
+      background: white;
+    }
+    .activity-flow-step { position: relative; min-width: 0; }
+    .activity-flow-step:not(:last-child)::after {
+      position: absolute;
+      top: 13px;
+      right: -21px;
+      color: #a0a7b4;
+      content: "→";
+      font-weight: 800;
+    }
+    .activity-flow-step span {
+      display: inline-flex;
+      margin-bottom: 8px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: var(--violet);
+      background: var(--violet-soft);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .activity-flow-step strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 13px; }
+    .activity-flow-step p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+    .repo-scenario {
+      display: grid;
+      grid-template-columns: .82fr 1.18fr;
+      overflow: hidden;
+      margin-top: 38px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .repo-tree { padding: 26px; color: #d7deea; background: var(--code); }
+    .repo-tree h3 { margin: 0 0 18px; color: white; font-size: 18px; }
+    .tree {
+      margin: 0;
+      color: #bdc7d8;
+      font: 12px/1.85 var(--mono);
+      white-space: pre-wrap;
+    }
+    .tree .new { color: #8dddbf; }
+    .tree .config { color: #ffd479; }
+    .scenario-steps { padding: 26px; }
+    .scenario-steps h3 { margin: 0 0 18px; font-size: 22px; letter-spacing: -.025em; }
+    .scenario-step {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      padding: 13px 0;
+      border-top: 1px solid var(--line);
+    }
+    .scenario-step:first-of-type { border-top: 0; }
+    .scenario-num {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 8px;
+      color: white;
+      background: var(--ink);
+      font: 800 11px var(--mono);
+    }
+    .scenario-step strong { display: block; font-size: 14px; }
+    .scenario-step p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .tool-chip {
+      display: inline-flex;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--violet);
+      background: var(--violet-soft);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      vertical-align: 2px;
+    }
+
+    .target-example {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 42px;
+    }
+    .target-explainer {
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .target-explainer h3 { margin: 0 0 7px; font-size: 21px; }
+    .target-explainer p { margin: 0 0 17px; color: var(--muted); font-size: 14px; }
+    .target-explainer .mini-code { margin: 0; }
+
+    footer {
+      padding: 48px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer-grid { display: flex; align-items: flex-start; justify-content: space-between; gap: 30px; }
+    footer p { max-width: 590px; margin: 0; }
+    .footer-links { display: flex; gap: 18px; }
+
+    @media (max-width: 900px) {
+      .inventory-grid { grid-template-columns: 1fr 1fr; }
+      .concept-diagram { grid-template-columns: 1fr; gap: 12px; }
+      .arrow { width: 2px; height: 38px; margin: 0 auto; }
+      .arrow::after { top: auto; right: -4px; bottom: -1px; transform: rotate(135deg); }
+      .walkthrough-shell { grid-template-columns: 1fr; }
+      .step-nav {
+        display: flex;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .step-nav button { min-width: 150px; }
+      .simulator { grid-template-columns: 1fr; }
+      .controls { border-right: 0; border-bottom: 1px solid var(--line); }
+      .flow { grid-template-columns: 1fr 1fr; }
+      .flow-step::after { display: none; }
+      .asset-studio { grid-template-columns: 1fr; }
+      .asset-tabs {
+        display: flex;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .asset-tabs button { min-width: 160px; margin: 0; }
+      .lane { grid-template-columns: repeat(3, 1fr); row-gap: 34px; }
+      .lane::before { display: none; }
+      .tool-topology { grid-template-columns: 1fr; }
+      .tool-connector { height: 34px; transform: rotate(90deg); }
+      .repo-scenario { grid-template-columns: 1fr; }
+      .activity-flow { grid-template-columns: 1fr 1fr; }
+      .activity-flow-step::after { display: none; }
+    }
+    @media (max-width: 620px) {
+      .topnav { display: none; }
+      .hero { min-height: auto; padding: 86px 0 66px; }
+      section { padding: 68px 0; }
+      .inventory-grid, .flow, .checklist { grid-template-columns: 1fr; }
+      .boundary, .responsibility-grid, .workflow-note { grid-template-columns: 1fr; }
+      .target-example { grid-template-columns: 1fr; }
+      .boundary-arrow { width: auto; height: 36px; transform: rotate(90deg); }
+      .answer-banner { grid-template-columns: 1fr; }
+      .tool-verdict { grid-template-columns: 1fr; }
+      .answer-word { width: 52px; height: 52px; }
+      .asset-panel { padding: 22px; }
+      .asset-panel-top { display: block; }
+      .asset-stage { display: inline-flex; margin-top: 13px; }
+      .lane { grid-template-columns: 1fr 1fr; }
+      .authoring-table,
+      .authoring-table tbody,
+      .authoring-table tr,
+      .authoring-table td { display: block; width: 100% !important; }
+      .authoring-table thead { display: none; }
+      .authoring-table tr { padding: 14px; border-bottom: 1px solid var(--line); }
+      .authoring-table td { padding: 5px 0; border: 0; }
+      .authoring-table .activity-detail { padding: 0; }
+      .authoring-table .activity-detail td { padding: 0 0 14px; }
+      .activity-flow { grid-template-columns: 1fr; gap: 14px; margin-top: 8px; }
+      .preview-row { grid-template-columns: 1fr; gap: 3px; }
+      .footer-grid { flex-direction: column; }
+      .step-explanation { padding: 22px; }
+      pre { padding: 21px; font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">db</span> Bundle, Unpacked</div>
+    <nav class="topnav" aria-label="Page sections">
+      <a href="#mental-model">Mental model</a>
+      <a href="#inventory">Inventory</a>
+      <a href="#walkthrough">Walkthrough</a>
+      <a href="#analytics-workflow">AE workflow</a>
+      <a href="#tool-setup">Tool setup</a>
+      <a href="#deploy">Deploy</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <h1>Databricks bundle, unpacked.</h1>
+        <p class="lede">One repository, explained from the root YAML to the jobs, dashboard, generated tables, metric view, and Genie definition it delivers.</p>
+        <div class="hero-actions">
+          <a class="button" href="#mental-model">Start with the mental model ↓</a>
+          <a class="button secondary" href="#walkthrough">Read the YAML</a>
+        </div>
+      </div>
+    </div>
+
+    <section id="mental-model">
+      <div class="wrap">
+        <p class="section-kicker">01 · Mental model</p>
+        <h2>A bundle is a deployment recipe.</h2>
+        <p class="section-intro">The repository is the source of truth. <code>databricks.yml</code> connects local files to workspace resources, while a target supplies the environment-specific settings.</p>
+
+        <div class="concept-diagram" aria-label="Bundle deployment relationship">
+          <article class="concept-card">
+            <span class="diagram-icon">{ }</span>
+            <strong>Local repository</strong>
+            <p>Python, YAML, dashboard JSON, tests, and documentation live in version control.</p>
+          </article>
+          <div class="arrow" aria-hidden="true"></div>
+          <article class="concept-card center">
+            <span class="diagram-icon">YML</span>
+            <strong>Bundle recipe</strong>
+            <p><code>databricks.yml</code> includes resources, selects files to sync, exposes variables, and defines targets.</p>
+          </article>
+          <div class="arrow" aria-hidden="true"></div>
+          <article class="concept-card">
+            <span class="diagram-icon">☁</span>
+            <strong>Databricks workspace</strong>
+            <p>Deployment creates or updates jobs and dashboards, then uploads the code those resources need.</p>
+          </article>
+        </div>
+
+        <div class="callout">
+          <span class="callout-sign">!</span>
+          <p><strong>Terminology update:</strong> Databricks now calls these <em>Declarative Automation Bundles</em>; “Databricks Asset Bundles” is the former name. The core model is unchanged: configuration plus artifacts become deployable resources.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="inventory">
+      <div class="wrap">
+        <p class="section-kicker">02 · What is actually in this bundle?</p>
+        <h2>Four kinds of things—not one.</h2>
+        <p class="section-intro">“In the bundle” can mean several different delivery paths. The label on each card tells you who creates and controls it.</p>
+
+        <div class="inventory-grid">
+          <article class="inventory-card" data-count="2">
+            <span class="pill">Bundle-managed</span>
+            <h3>2 jobs</h3>
+            <p>A guarded three-year historical load and a paused-by-default daily generator.</p>
+          </article>
+          <article class="inventory-card" data-count="2">
+            <span class="pill">Bundle-managed</span>
+            <h3>2 dashboards</h3>
+            <p>The AI/BI Claims Explorer and the bound Claim Rejection Performance dashboard use the target SQL warehouse.</p>
+          </article>
+          <article class="inventory-card" data-count="2">
+            <span class="pill synced">Synced artifacts</span>
+            <h3>Python code</h3>
+            <p>The generator and Databricks job wrapper are uploaded so job tasks can run them.</p>
+          </article>
+          <article class="inventory-card" data-count="10">
+            <span class="pill runtime">Runtime-created</span>
+            <h3>Data assets</h3>
+            <p>Eight Delta tables, one Unity Catalog volume, and one metric view are created by job code.</p>
+          </article>
+          <article class="inventory-card" data-count="1">
+            <span class="pill manual">Manual in this repo</span>
+            <h3>1 Genie Space</h3>
+            <p>Its JSON is version-controlled and created separately today; current bundles can manage it as a <code>genie_space</code> resource.</p>
+          </article>
+          <article class="inventory-card" data-count="6">
+            <span class="pill">Configuration</span>
+            <h3>6 variables</h3>
+            <p>Catalog, schema, volume, timezone, schedule state, and warehouse lookup customize deployment.</p>
+          </article>
+          <article class="inventory-card" data-count="1">
+            <span class="pill">Environment</span>
+            <h3>1 target</h3>
+            <p>The default <code>dev</code> target uses development mode for safe, user-scoped iteration.</p>
+          </article>
+          <article class="inventory-card" data-count="2">
+            <span class="pill synced">Excluded</span>
+            <h3>Dashboard sources</h3>
+            <p>The dashboard JSON files are referenced by resources but excluded from ordinary workspace file sync.</p>
+          </article>
+        </div>
+        <div class="legend" aria-label="Inventory ownership legend">
+          <span><i></i> bundle-managed resource</span>
+          <span><i class="synced"></i> uploaded artifact</span>
+          <span><i class="runtime"></i> job-created asset</span>
+          <span><i class="manual"></i> separate creation step</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="walkthrough">
+      <div class="wrap">
+        <p class="section-kicker">03 · Build it step by step</p>
+        <h2>Read the root YAML like a story.</h2>
+        <p class="section-intro">Choose a step. Each one highlights the part of <code>databricks.yml</code> that answers a specific deployment question.</p>
+
+        <div class="walkthrough-shell">
+          <div class="step-nav" role="tablist" aria-label="Bundle walkthrough">
+            <button role="tab" aria-selected="true" aria-controls="step-panel" data-step="0"><span class="step-number">1</span><span class="step-label">Name it</span></button>
+            <button role="tab" aria-selected="false" aria-controls="step-panel" data-step="1"><span class="step-number">2</span><span class="step-label">Include resources</span></button>
+            <button role="tab" aria-selected="false" aria-controls="step-panel" data-step="2"><span class="step-number">3</span><span class="step-label">Sync code</span></button>
+            <button role="tab" aria-selected="false" aria-controls="step-panel" data-step="3"><span class="step-number">4</span><span class="step-label">Expose variables</span></button>
+            <button role="tab" aria-selected="false" aria-controls="step-panel" data-step="4"><span class="step-number">5</span><span class="step-label">Select a target</span></button>
+            <button role="tab" aria-selected="false" aria-controls="step-panel" data-step="5"><span class="step-number">6</span><span class="step-label">Declare jobs</span></button>
+            <button role="tab" aria-selected="false" aria-controls="step-panel" data-step="6"><span class="step-number">7</span><span class="step-label">Declare dashboard</span></button>
+          </div>
+          <div class="step-content" id="step-panel" role="tabpanel" tabindex="0">
+            <div class="step-explanation">
+              <h3 id="step-title"></h3>
+              <p id="step-description"></p>
+            </div>
+            <div class="code-window">
+              <div class="code-titlebar"><span id="step-file">databricks.yml</span><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+              <pre><code id="step-code"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="variables">
+      <div class="wrap">
+        <p class="section-kicker">04 · Variables in motion</p>
+        <h2>Change inputs, not source files.</h2>
+        <p class="section-intro">Bundle variables let the same resource definitions deploy to different catalogs and schemas. Try changing the values to see the resolved names.</p>
+
+        <div class="simulator">
+          <div class="controls">
+            <h3>Deployment inputs</h3>
+            <p>These are previews only; nothing is sent to Databricks.</p>
+            <label for="target">Target</label>
+            <input id="target" value="dev" autocomplete="off">
+            <label for="catalog">Catalog</label>
+            <input id="catalog" value="workspace" autocomplete="off">
+            <label for="schema">Schema</label>
+            <input id="schema" value="dental_claims" autocomplete="off">
+            <label for="volume">Volume</label>
+            <input id="volume" value="generator_state" autocomplete="off">
+          </div>
+          <div class="preview">
+            <div class="preview-title">Resolved deployment</div>
+            <div class="preview-stack">
+              <div class="preview-row"><span>Historical job</span><code id="historical-name"></code></div>
+              <div class="preview-row"><span>Daily job</span><code id="daily-name"></code></div>
+              <div class="preview-row"><span>Dashboard</span><code id="dashboard-name"></code></div>
+              <div class="preview-row"><span>Metric view</span><code id="metric-name"></code></div>
+              <div class="preview-row"><span>State volume</span><code id="volume-name"></code></div>
+              <div class="preview-row"><span>Override</span><code id="deploy-command"></code></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="analytics-workflow">
+      <div class="wrap">
+        <p class="section-kicker">05 · Analytics engineer workflow</p>
+        <h2>Model in code. Deliver with a bundle.</h2>
+        <p class="section-intro">For silver and gold models, governed metrics, and table-style reports, the bundle is the repeatable delivery boundary around your analytics code—not the place where business logic itself is invented.</p>
+
+        <div class="answer-banner">
+          <span class="answer-word">Yes</span>
+          <div>
+            <h3>Declarative Automation Bundles come into play.</h3>
+            <p>Use them to package source files, declare jobs, pipelines and dashboards, select environment-specific catalogs and schemas, and promote a reviewed change from development to production.</p>
+          </div>
+        </div>
+
+        <div class="boundary">
+          <article class="boundary-card">
+            <span class="boundary-label">You define the analytics product</span>
+            <h3>Modeling layer</h3>
+            <p>SQL, Python, notebooks, pipeline code, dbt models, metric YAML, tests, and dashboard layout.</p>
+            <ul>
+              <li>Silver cleaning and conformance</li>
+              <li>Gold business-grain models</li>
+              <li>Measures and dimensions</li>
+              <li>Report datasets and columns</li>
+            </ul>
+          </article>
+          <div class="boundary-arrow" aria-hidden="true">→</div>
+          <article class="boundary-card bundle-side">
+            <span class="boundary-label">The bundle defines delivery</span>
+            <h3>Deployment layer</h3>
+            <p>Which files ship, which Databricks resources execute them, which target receives them, and which settings vary by environment.</p>
+            <ul>
+              <li>Jobs and pipeline resources</li>
+              <li>AI/BI dashboard resources</li>
+              <li>Dev, staging, and prod targets</li>
+              <li>Schedules, compute, and permissions</li>
+            </ul>
+          </article>
+        </div>
+
+        <p class="section-kicker">Follow one asset through the stack</p>
+        <h2 style="font-size:clamp(32px,4vw,50px)">What changes for each deliverable?</h2>
+        <p class="section-intro">Select an asset to see what you author, what the bundle contributes, and what ultimately appears in Unity Catalog or AI/BI.</p>
+
+        <div class="asset-studio">
+          <div class="asset-tabs" role="tablist" aria-label="Analytics asset types">
+            <button role="tab" aria-selected="true" aria-controls="asset-panel" data-asset="0"><strong>Bronze ingestion table</strong><small>register a live source</small></button>
+            <button role="tab" aria-selected="false" aria-controls="asset-panel" data-asset="1"><strong>Silver model</strong><small>clean, typed, conformed</small></button>
+            <button role="tab" aria-selected="false" aria-controls="asset-panel" data-asset="2"><strong>Gold model</strong><small>business-ready grain</small></button>
+            <button role="tab" aria-selected="false" aria-controls="asset-panel" data-asset="3"><strong>UC metric view</strong><small>shared semantic layer</small></button>
+            <button role="tab" aria-selected="false" aria-controls="asset-panel" data-asset="4"><strong>Table report</strong><small>Looker-like rows and columns</small></button>
+            <button role="tab" aria-selected="false" aria-controls="asset-panel" data-asset="5"><strong>Genie Space</strong><small>governed conversation</small></button>
+          </div>
+          <div class="asset-panel" id="asset-panel" role="tabpanel" tabindex="0">
+            <div class="asset-panel-top">
+              <div>
+                <h3 id="asset-title"></h3>
+                <p id="asset-description"></p>
+              </div>
+              <span class="asset-stage" id="asset-stage"></span>
+            </div>
+            <div class="responsibility-grid">
+              <article class="responsibility"><span>You author</span><p id="asset-author"></p></article>
+              <article class="responsibility"><span>Bundle role</span><p id="asset-bundle"></p></article>
+              <article class="responsibility"><span>Deployed result</span><p id="asset-result"></p></article>
+            </div>
+            <pre class="mini-code"><code id="asset-code"></code></pre>
+          </div>
+        </div>
+
+        <p class="section-kicker" style="margin-top:72px">The daily development loop</p>
+        <h2 style="font-size:clamp(32px,4vw,50px)">Personal target first. Shared target after review.</h2>
+        <p class="section-intro">Keep fast exploration in a developer-scoped catalog or schema. Use pull requests and automated validation as the gate into shared production assets.</p>
+
+        <div class="lane" aria-label="Analytics engineering development workflow">
+          <article class="lane-step">
+            <span class="lane-dot">01</span>
+            <h3>Branch</h3>
+            <p>Change SQL, YAML, tests, or dashboard source locally.</p>
+            <code>feature/denial-model</code>
+          </article>
+          <article class="lane-step dev">
+            <span class="lane-dot">02</span>
+            <h3>Validate</h3>
+            <p>Resolve references and catch invalid resource configuration.</p>
+            <code>bundle validate -t dev</code>
+          </article>
+          <article class="lane-step dev">
+            <span class="lane-dot">03</span>
+            <h3>Deploy dev</h3>
+            <p>Ship to an isolated target with a personal catalog or schema.</p>
+            <code>bundle deploy -t dev</code>
+          </article>
+          <article class="lane-step dev">
+            <span class="lane-dot">04</span>
+            <h3>Run + test</h3>
+            <p>Build only what changed; test grain, keys, freshness, and metrics.</p>
+            <code>bundle run -t dev model_job</code>
+          </article>
+          <article class="lane-step">
+            <span class="lane-dot">05</span>
+            <h3>Review</h3>
+            <p>PR shows model logic and deployment changes together.</p>
+            <code>CI: test + validate</code>
+          </article>
+          <article class="lane-step prod">
+            <span class="lane-dot">06</span>
+            <h3>Promote</h3>
+            <p>Automation deploys the same project to the shared target.</p>
+            <code>bundle deploy -t prod</code>
+          </article>
+        </div>
+
+        <div class="workflow-note">
+          <article>
+            <h3>Use targets for isolation</h3>
+            <p>Point <code>dev</code> at a personal catalog or schema and <code>prod</code> at governed shared locations. The model code stays the same; variables and target overrides change the destination.</p>
+          </article>
+          <article>
+            <h3>Keep the dependency order explicit</h3>
+            <p>A typical job or pipeline builds silver before gold, then refreshes the metric view, then validates the dashboard dataset. The bundle records that orchestration and promotes it consistently.</p>
+          </article>
+          <article>
+            <h3>Reports are downstream contracts</h3>
+            <p>A table visualization should read a stable gold model or metric-view query—not repeat transformation logic inside the dashboard. This keeps numbers reusable across reports and Genie.</p>
+          </article>
+          <article>
+            <h3>Not every edit requires a bundle</h3>
+            <p>Use the SQL editor or a notebook for exploration. Once the logic becomes a maintained team asset with tests, schedules, dependencies, or promotion requirements, move it into source control and the bundle workflow.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tool-setup">
+      <div class="wrap">
+        <p class="section-kicker">06 · Typical tool setup</p>
+        <h2>VS Code is home base. Databricks is the proving ground.</h2>
+        <p class="section-intro">With GitHub plus separate dev, UAT, and prod workspaces, a local-first workflow gives you the cleanest diffs, tests, reviews, and automated promotion. The Databricks UI remains essential—but for interactive development and validation, not as a second competing copy of the repository.</p>
+
+        <div class="tool-verdict">
+          <span class="tool-verdict-icon">&lt;/&gt;</span>
+          <div>
+            <h3>Recommended default: clone locally and author in VS Code.</h3>
+            <p>Install Git, the Databricks CLI, and the Databricks VS Code extension. Authenticate VS Code and the CLI to the dev workspace. Keep GitHub as the canonical repository; use the extension or bundle commands to deploy and run against Databricks compute.</p>
+          </div>
+        </div>
+
+        <div class="tool-topology" aria-label="Typical analytics engineering tool topology">
+          <article class="tool-node">
+            <span class="tool-badge">Author</span>
+            <h3>Local VS Code</h3>
+            <p>Your working copy and normal daily development surface.</p>
+            <ul>
+              <li>Git branch and pull-request diffs</li>
+              <li>SQL, Python, YAML, JSON, tests</li>
+              <li>Databricks extension + CLI</li>
+              <li>Local linting and unit tests</li>
+            </ul>
+          </article>
+          <div class="tool-connector" aria-hidden="true">⇄</div>
+          <article class="tool-node source">
+            <span class="tool-badge">Source of truth</span>
+            <h3>GitHub</h3>
+            <p>Collaboration, approval, and promotion control plane.</p>
+            <ul>
+              <li>Pull requests</li>
+              <li>Branch protections</li>
+              <li>GitHub Actions</li>
+              <li>Release history</li>
+            </ul>
+          </article>
+          <div class="tool-connector" aria-hidden="true">→</div>
+          <article class="tool-node">
+            <span class="tool-badge">Run + inspect</span>
+            <h3>Databricks</h3>
+            <p>Remote compute, governed data, resource UIs, and user acceptance.</p>
+            <div class="workspace-stack">
+              <div class="workspace"><span class="workspace-name">DEV</span><div><strong>Developer identity</strong><small>fast iteration; personal or team-isolated schemas</small></div></div>
+              <div class="workspace uat"><span class="workspace-name">UAT</span><div><strong>CI service principal</strong><small>production-like validation and business acceptance</small></div></div>
+              <div class="workspace prod"><span class="workspace-name">PROD</span><div><strong>Release service principal</strong><small>governed schedules, permissions, and published assets</small></div></div>
+            </div>
+          </article>
+        </div>
+
+        <table class="authoring-table">
+          <thead>
+            <tr><th>Activity</th><th>Best starting surface</th><th>Why</th></tr>
+          </thead>
+          <tbody>
+            <tr class="activity-row" data-details="flow-model">
+              <td><button class="activity-toggle" aria-expanded="false" aria-controls="flow-model">Durable model code <span class="activity-chevron" aria-hidden="true">+</span></button></td>
+              <td>VS Code</td>
+              <td>Full Git workflow, search, refactoring, linting, tests, and reviewable diffs.</td>
+            </tr>
+            <tr class="activity-detail" id="flow-model" hidden>
+              <td colspan="3">
+                <div class="activity-flow">
+                  <div class="activity-flow-step"><span>VS Code</span><strong>Author the model</strong><p>Create SQL or Python plus grain, key, relationship, and data-quality tests on a feature branch.</p></div>
+                  <div class="activity-flow-step"><span>Dev workspace</span><strong>Build and inspect</strong><p>Deploy the dev target, run the model job, inspect output rows, lineage, query profile, and test results.</p></div>
+                  <div class="activity-flow-step"><span>GitHub</span><strong>Review the change</strong><p>Open a PR. CI runs linting, tests, and bundle validation against the reviewed commit.</p></div>
+                  <div class="activity-flow-step"><span>UAT → prod</span><strong>Promote unchanged code</strong><p>GitHub Actions deploys the same model through environment-specific bundle targets.</p></div>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="activity-row" data-details="flow-sql">
+              <td><button class="activity-toggle" aria-expanded="false" aria-controls="flow-sql">Exploratory SQL <span class="activity-chevron" aria-hidden="true">+</span></button></td>
+              <td>Databricks SQL editor</td>
+              <td>Fast access to real schemas, query profiles, sample results, and warehouse behavior. Move proven SQL back into the repo.</td>
+            </tr>
+            <tr class="activity-detail" id="flow-sql" hidden>
+              <td colspan="3">
+                <div class="activity-flow">
+                  <div class="activity-flow-step"><span>SQL editor</span><strong>Explore against dev data</strong><p>Iterate on joins, grain, edge cases, and performance with immediate results.</p></div>
+                  <div class="activity-flow-step"><span>VS Code</span><strong>Make it durable</strong><p>Move the proven statement into a model file and add tests; query history is not the source of truth.</p></div>
+                  <div class="activity-flow-step"><span>Dev + GitHub</span><strong>Run and review</strong><p>Execute through the bundle-managed job, then review the SQL and test evidence in a PR.</p></div>
+                  <div class="activity-flow-step"><span>UAT → prod</span><strong>Deploy the model</strong><p>Automation ships the checked-in file and runs it with each target’s catalog, schema, and warehouse.</p></div>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="activity-row" data-details="flow-metric">
+              <td><button class="activity-toggle" aria-expanded="false" aria-controls="flow-metric">Metric-view design <span class="activity-chevron" aria-hidden="true">+</span></button></td>
+              <td>VS Code or Catalog Explorer</td>
+              <td>Author YAML locally for review, or prototype with the low-code/YAML editor; the checked-in YAML must become canonical.</td>
+            </tr>
+            <tr class="activity-detail" id="flow-metric" hidden>
+              <td colspan="3">
+                <div class="activity-flow">
+                  <div class="activity-flow-step"><span>VS Code / Catalog</span><strong>Define semantics</strong><p>Add the source, dimensions, measures, joins, descriptions, and synonyms.</p></div>
+                  <div class="activity-flow-step"><span>Dev workspace</span><strong>Validate measures</strong><p>Create the dev metric view and compare MEASURE queries with trusted control totals and edge cases.</p></div>
+                  <div class="activity-flow-step"><span>GitHub</span><strong>Review the YAML</strong><p>Check in the canonical definition and example metric queries alongside its gold-model dependency.</p></div>
+                  <div class="activity-flow-step"><span>UAT → prod</span><strong>Publish after gold</strong><p>The bundle job replaces the metric view only after the target gold model succeeds.</p></div>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="activity-row" data-details="flow-dashboard">
+              <td><button class="activity-toggle" aria-expanded="false" aria-controls="flow-dashboard">Dashboard authoring <span class="activity-chevron" aria-hidden="true">+</span></button></td>
+              <td>Databricks UI + local branch</td>
+              <td>Author visually in the bound draft, then capture its serialized definition in Git before another bundle deployment.</td>
+            </tr>
+            <tr class="activity-detail" id="flow-dashboard" hidden>
+              <td colspan="3">
+                <div class="activity-flow">
+                  <div class="activity-flow-step"><span>Databricks UI</span><strong>Edit the bound draft</strong><p>Build and test pages, datasets, filters, and visualizations. The published snapshot stays unchanged while draft work continues.</p></div>
+                  <div class="activity-flow-step"><span>CLI + branch</span><strong>Capture the draft</strong><p>Run <code>bundle generate dashboard --resource claim_rejection_performance --force -t dev</code> to update the existing checked-in JSON rather than create another resource.</p></div>
+                  <div class="activity-flow-step"><span>GitHub + deploy</span><strong>Review and apply</strong><p>Review the JSON diff, validate, merge the PR, and deploy the reviewed commit. Binding makes deployment update the same dashboard instead of creating a duplicate.</p></div>
+                  <div class="activity-flow-step"><span>Databricks UI</span><strong>Verify, then publish</strong><p>Test the deployed draft and click Publish when approved. Git and bundle deployment do not republish the viewer-facing snapshot automatically.</p></div>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="activity-row" data-details="flow-genie">
+              <td><button class="activity-toggle" aria-expanded="false" aria-controls="flow-genie">Genie curation <span class="activity-chevron" aria-hidden="true">+</span></button></td>
+              <td>Databricks UI</td>
+              <td>Realistic questions, generated SQL, feedback, instructions, and data access require interactive workspace testing.</td>
+            </tr>
+            <tr class="activity-detail" id="flow-genie" hidden>
+              <td colspan="3">
+                <div class="activity-flow">
+                  <div class="activity-flow-step"><span>Databricks UI</span><strong>Curate and converse</strong><p>Connect the dev metric view, add domain instructions and trusted queries, and test realistic user questions.</p></div>
+                  <div class="activity-flow-step"><span>CLI + VS Code</span><strong>Capture the Space</strong><p>Generate or serialize the Genie definition into the repo and declare the genie_space bundle resource.</p></div>
+                  <div class="activity-flow-step"><span>GitHub + UAT</span><strong>Review and accept</strong><p>Review context changes in the PR, then have business users test expected questions in the UAT Space.</p></div>
+                  <div class="activity-flow-step"><span>Prod workspace</span><strong>Deploy and monitor</strong><p>The prod target creates or updates the Space; owners monitor feedback and feed improvements into new branches.</p></div>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="activity-row" data-details="flow-bundle">
+              <td><button class="activity-toggle" aria-expanded="false" aria-controls="flow-bundle">Bundle configuration <span class="activity-chevron" aria-hidden="true">+</span></button></td>
+              <td>VS Code</td>
+              <td>Targets, dependencies, resource definitions, and permissions should be reviewed like application infrastructure.</td>
+            </tr>
+            <tr class="activity-detail" id="flow-bundle" hidden>
+              <td colspan="3">
+                <div class="activity-flow">
+                  <div class="activity-flow-step"><span>VS Code</span><strong>Declare delivery</strong><p>Edit resource YAML, sync rules, variables, targets, task dependencies, schedules, and permissions.</p></div>
+                  <div class="activity-flow-step"><span>CLI + dev</span><strong>Validate and deploy</strong><p>Resolve the configuration, inspect the deployment plan, and verify created resources in the dev workspace.</p></div>
+                  <div class="activity-flow-step"><span>GitHub</span><strong>Review infrastructure</strong><p>The PR exposes code and delivery changes together; CI validates every supported target.</p></div>
+                  <div class="activity-flow-step"><span>UAT → prod</span><strong>Apply by target</strong><p>Service principals deploy the same resource graph with environment-specific values and identities.</p></div>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="activity-row" data-details="flow-release">
+              <td><button class="activity-toggle" aria-expanded="false" aria-controls="flow-release">UAT/prod deployment <span class="activity-chevron" aria-hidden="true">+</span></button></td>
+              <td>GitHub Actions</td>
+              <td>A service principal promotes the reviewed commit consistently without relying on a developer laptop.</td>
+            </tr>
+            <tr class="activity-detail" id="flow-release" hidden>
+              <td colspan="3">
+                <div class="activity-flow">
+                  <div class="activity-flow-step"><span>GitHub</span><strong>Merge reviewed code</strong><p>Branch protection confirms required reviews, tests, and bundle validation before release.</p></div>
+                  <div class="activity-flow-step"><span>UAT workspace</span><strong>Deploy and accept</strong><p>A federated service principal deploys the UAT target; automated checks and business users validate outcomes.</p></div>
+                  <div class="activity-flow-step"><span>Approval gate</span><strong>Authorize release</strong><p>The exact tested commit is approved for production without rebuilding or editing it manually.</p></div>
+                  <div class="activity-flow-step"><span>Prod workspace</span><strong>Deploy and observe</strong><p>The release identity deploys prod, then monitors jobs, data tests, metric queries, and Genie feedback.</p></div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <span class="callout-sign">!</span>
+          <p><strong>Avoid a split-brain repository.</strong> Databricks Git folders and the workspace bundle editor are valid alternatives for teams that prefer browser-based authoring. If your team chooses local VS Code as its primary workflow, do not independently edit the same files in a workspace Git folder. Experiment in the UI, then deliberately serialize or copy the result back into the local branch.</p>
+        </div>
+
+        <p class="section-kicker" style="margin-top:76px">Concrete example</p>
+        <h2 style="font-size:clamp(32px,4vw,50px)">Ship payer performance from model to conversation.</h2>
+        <p class="section-intro">One feature branch adds a gold model, its tests, a metric view, and a Genie Space definition. The bundle makes the dependency chain and environment promotion repeatable.</p>
+
+        <div class="repo-scenario">
+          <div class="repo-tree">
+            <h3>GitHub repository</h3>
+            <pre class="tree">analytics-project/
+├── databricks.yml
+├── resources/
+│   ├── <span class="config">analytics_job.yml</span>
+│   └── <span class="new">payer_genie.yml</span>
+├── src/
+│   ├── gold/
+│   │   └── <span class="new">payer_performance.sql</span>
+│   └── metrics/
+│       └── <span class="new">payer_performance.metric.yml</span>
+├── genie/
+│   └── <span class="new">payer_performance.geniespace.json</span>
+├── tests/
+│   ├── <span class="new">payer_performance.sql</span>
+│   └── <span class="new">metric_queries.sql</span>
+└── .github/workflows/
+    ├── validate.yml
+    └── deploy.yml</pre>
+          </div>
+          <div class="scenario-steps">
+            <h3>A feature from blank file to production</h3>
+            <article class="scenario-step"><span class="scenario-num">1</span><div><strong>Create a branch <span class="tool-chip">VS Code</span></strong><p>Add the gold SQL and assertions for one-row-per-payer-month grain, uniqueness, accepted values, and reconciliation to silver claims.</p></div></article>
+            <article class="scenario-step"><span class="scenario-num">2</span><div><strong>Prototype against dev data <span class="tool-chip">Databricks UI</span></strong><p>Use the SQL editor for query shape and performance. Copy the proven SQL into the local model file; do not leave the only good version in query history.</p></div></article>
+            <article class="scenario-step"><span class="scenario-num">3</span><div><strong>Deploy and run the dev target <span class="tool-chip">VS Code + CLI</span></strong><p>The extension or CLI syncs source, updates the dev job, and builds into a developer-isolated catalog or schema.</p></div></article>
+            <article class="scenario-step"><span class="scenario-num">4</span><div><strong>Add the metric view <span class="tool-chip">VS Code</span></strong><p>Define payer, month, and plan dimensions plus claim count, adjudicated count, denial count, and denial rate measures in YAML.</p></div></article>
+            <article class="scenario-step"><span class="scenario-num">5</span><div><strong>Curate and test Genie <span class="tool-chip">Databricks UI</span></strong><p>Connect only the metric view, add domain instructions and trusted example queries, then test realistic payer questions and inspect generated SQL.</p></div></article>
+            <article class="scenario-step"><span class="scenario-num">6</span><div><strong>Capture the Genie definition <span class="tool-chip">CLI + VS Code</span></strong><p>Generate or serialize the Space into the repo and declare <code>resources.genie_spaces</code>. Review the JSON and YAML with the rest of the change.</p></div></article>
+            <article class="scenario-step"><span class="scenario-num">7</span><div><strong>Open a pull request <span class="tool-chip">GitHub</span></strong><p>CI runs model tests and <code>bundle validate</code>. Reviewers see business logic, semantic definitions, Genie context, and deployment changes together.</p></div></article>
+            <article class="scenario-step"><span class="scenario-num">8</span><div><strong>Promote the same commit <span class="tool-chip">GitHub Actions</span></strong><p>Merge deploys UAT; approval deploys prod. Workload identity authenticates service principals, and each target resolves its own host, catalog, schema, and warehouse.</p></div></article>
+          </div>
+        </div>
+
+        <div class="target-example">
+          <article class="target-explainer">
+            <h3>Targets map one project to three workspaces</h3>
+            <p>The source files stay identical. Each target changes the workspace host, deployment mode, identity, and data destinations.</p>
+            <pre class="mini-code"><code><span class="key">targets:</span>
+  <span class="key">dev:</span>
+    <span class="key">mode:</span> <span class="value">development</span>
+    <span class="key">workspace:</span>
+      <span class="key">host:</span> <span class="var">${var.dev_host}</span>
+    <span class="key">variables:</span>
+      <span class="key">catalog:</span> <span class="value">analytics_dev</span>
+  <span class="key">uat:</span>
+    <span class="key">workspace:</span>
+      <span class="key">host:</span> <span class="var">${var.uat_host}</span>
+    <span class="key">variables:</span>
+      <span class="key">catalog:</span> <span class="value">analytics_uat</span>
+  <span class="key">prod:</span>
+    <span class="key">mode:</span> <span class="value">production</span>
+    <span class="key">workspace:</span>
+      <span class="key">host:</span> <span class="var">${var.prod_host}</span>
+    <span class="key">variables:</span>
+      <span class="key">catalog:</span> <span class="value">analytics</span></code></pre>
+          </article>
+          <article class="target-explainer">
+            <h3>The bundle records the dependency chain</h3>
+            <p>The gold model must succeed before the metric view is replaced. The Genie resource is deployed from its serialized definition.</p>
+            <pre class="mini-code"><code><span class="key">resources:</span>
+  <span class="key">jobs:</span>
+    <span class="key">analytics_job:</span>
+      <span class="key">tasks:</span>
+        - <span class="key">task_key:</span> <span class="value">build_gold</span>
+          <span class="key">sql_task:</span>
+            <span class="key">file:</span>
+              <span class="key">path:</span> <span class="var">${workspace.file_path}</span><span class="value">/src/gold/payer_performance.sql</span>
+              <span class="key">source:</span> <span class="value">WORKSPACE</span>
+            <span class="key">warehouse_id:</span> <span class="var">${var.warehouse_id}</span>
+        - <span class="key">task_key:</span> <span class="value">publish_metrics</span>
+          <span class="key">depends_on:</span>
+            - <span class="key">task_key:</span> <span class="value">build_gold</span>
+  <span class="key">genie_spaces:</span>
+    <span class="key">payer_performance:</span>
+      <span class="key">title:</span> <span class="value">Payer Performance</span>
+      <span class="key">file_path:</span> <span class="value">../genie/payer_performance.geniespace.json</span>
+      <span class="key">warehouse_id:</span> <span class="var">${var.warehouse_id}</span></code></pre>
+          </article>
+        </div>
+
+        <div class="workflow-note">
+          <article>
+            <h3>What runs locally?</h3>
+            <p>Git, editing, formatting, static analysis, many unit tests, bundle validation, and the CLI client. Spark SQL and governed data operations generally execute on Databricks compute.</p>
+          </article>
+          <article>
+            <h3>What stays interactive?</h3>
+            <p>Query profiling, result inspection, Catalog Explorer, permissions checks, metric-view prototyping, Genie conversations, feedback review, and final UAT acceptance.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="deploy">
+      <div class="wrap">
+        <p class="section-kicker">07 · From YAML to a running system</p>
+        <h2>Validate. Deploy. Backfill. Unpause.</h2>
+        <p class="section-intro">Deployment creates definitions; running the historical job creates the data. The daily job stays paused until the initial state is ready.</p>
+
+        <div class="flow">
+          <article class="flow-step">
+            <h3>Validate</h3>
+            <p>Resolve includes, variables, references, and resource schemas before changing the workspace.</p>
+            <code class="command">databricks bundle validate -t dev</code>
+          </article>
+          <article class="flow-step">
+            <h3>Deploy</h3>
+            <p>Create or update the two job definitions and both AI/BI dashboards.</p>
+            <code class="command">databricks bundle deploy -t dev</code>
+          </article>
+          <article class="flow-step">
+            <h3>Backfill</h3>
+            <p>Run the historical job. It creates the schema, volume, Delta tables, and metric view.</p>
+            <code class="command">databricks bundle run -t dev dental_claims_historical</code>
+          </article>
+          <article class="flow-step">
+            <h3>Enable daily</h3>
+            <p>Only after a successful backfill, redeploy with the schedule explicitly unpaused.</p>
+            <code class="command">databricks bundle deploy -t dev --var daily_pause_status=UNPAUSED</code>
+          </article>
+        </div>
+
+        <div class="checklist">
+          <details>
+            <summary>Why is the daily job paused?</summary>
+            <p>It needs the historical checkpoint first. Pausing also prevents a clone-and-deploy action from unexpectedly consuming serverless compute.</p>
+          </details>
+          <details>
+            <summary>Why is the metric view not under resources?</summary>
+            <p>The job creates it with SQL after the tables exist. It is a runtime-created Unity Catalog asset, not a resource currently managed by the bundle deployment engine.</p>
+          </details>
+          <details>
+            <summary>Why exclude the dashboard JSON from sync?</summary>
+            <p>Each dashboard resource reads its JSON file as the source definition. It does not need a second copy uploaded as a normal workspace file.</p>
+          </details>
+          <details>
+            <summary>What happens to dashboard edits made in the UI?</summary>
+            <p>UI edits change the bound dashboard draft but do not flow back to Git automatically. Before the next deployment, run <code>databricks bundle generate dashboard --resource claim_rejection_performance --force -t dev</code>, review the JSON diff, and commit it. Otherwise, a deployment can replace the UI draft with the repository version. The published snapshot remains unchanged until an author publishes from the UI.</p>
+          </details>
+          <details>
+            <summary>Does deploying run either job?</summary>
+            <p>No. Deploying installs or updates resource definitions. <code>bundle run</code> starts a runnable resource explicitly; schedules start future runs when enabled.</p>
+          </details>
+          <details>
+            <summary>Where does the workspace hostname come from?</summary>
+            <p>This bundle intentionally omits it. The Databricks CLI authentication profile supplies the workspace host during validation and deployment.</p>
+          </details>
+          <details>
+            <summary>Is the Genie Space deployed with the bundle?</summary>
+            <p>Not in this repository yet: its documentation uses a separate CLI command. Current Databricks CLI releases can declare <code>resources.genie_spaces</code> when using the direct deployment engine, so this can now be brought into the same promotion workflow.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <p>Built from the repository’s current <code>databricks.yml</code>, resource YAML, job wrapper, dashboard definitions, and Genie definition.</p>
+      <div class="footer-links">
+        <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/" rel="noreferrer">Bundle docs</a>
+        <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/resources" rel="noreferrer">Resource reference</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const steps = [
+      {
+        title: "Give the deployment one identity",
+        description: "The bundle name is the stable project identity Databricks uses to track this deployment. It is not the display name of an individual job or dashboard.",
+        file: "databricks.yml",
+        code: `<span class="focus-line"><span class="key">bundle:</span>
+  <span class="key">name:</span> <span class="value">dental_synthetic_data_generator</span></span>`
+      },
+      {
+        title: "Compose resource files",
+        description: "The root file stays readable by merging every YAML file under resources/. In this repository that brings in both job definitions and the dashboard definition.",
+        file: "databricks.yml",
+        code: `<span class="key">bundle:</span>
+  <span class="key">name:</span> <span class="value">dental_synthetic_data_generator</span>
+
+<span class="focus-line"><span class="key">include:</span>
+  - <span class="value">resources/*.yml</span></span>
+
+<span class="comment"># Expands to:</span>
+<span class="comment"># resources/dental_claims_jobs.yml</span>
+<span class="comment"># resources/claims_explorer_dashboard.yml</span>`
+      },
+      {
+        title: "Upload only the code jobs need",
+        description: "Sync copies runnable source into the bundle workspace path. The dashboard JSON is deliberately excluded from normal sync because the dashboard resource consumes it separately.",
+        file: "databricks.yml",
+        code: `<span class="focus-line"><span class="key">sync:</span>
+  <span class="key">include:</span>
+    - <span class="value">clearinghouse_data_generator.py</span>
+    - <span class="value">databricks/**</span>
+  <span class="key">exclude:</span>
+    - <span class="value">databricks/*.lvdash.json</span></span>
+
+<span class="comment"># Uploaded: generator + job wrapper + Genie JSON</span>
+<span class="comment"># Resource source: dashboard JSON</span>`
+      },
+      {
+        title: "Separate reusable logic from environment values",
+        description: "Variables avoid hard-coding deployment details. Most have defaults; warehouse_id uses a workspace lookup to resolve the existing Serverless Starter Warehouse.",
+        file: "databricks.yml",
+        code: `<span class="focus-line"><span class="key">variables:</span>
+  <span class="key">catalog:</span>
+    <span class="key">default:</span> <span class="value">workspace</span>
+  <span class="key">schema:</span>
+    <span class="key">default:</span> <span class="value">dental_claims</span>
+  <span class="key">volume:</span>
+    <span class="key">default:</span> <span class="value">generator_state</span>
+  <span class="key">timezone:</span>
+    <span class="key">default:</span> <span class="value">America/Chicago</span>
+  <span class="key">daily_pause_status:</span>
+    <span class="key">default:</span> <span class="value">PAUSED</span>
+  <span class="key">warehouse_id:</span>
+    <span class="key">lookup:</span>
+      <span class="key">warehouse:</span> <span class="value">Serverless Starter Warehouse</span></span>`
+      },
+      {
+        title: "Choose an environment",
+        description: "A target combines resources, workspace settings, and overrides for one environment. The only target here is dev, and development mode makes iteration safer.",
+        file: "databricks.yml",
+        code: `<span class="focus-line"><span class="key">targets:</span>
+  <span class="key">dev:</span>
+    <span class="key">default:</span> <span class="value">true</span>
+    <span class="key">mode:</span> <span class="value">development</span></span>
+
+<span class="comment"># Selected explicitly with: -t dev</span>
+<span class="comment"># Or implicitly because default is true</span>`
+      },
+      {
+        title: "Declare orchestration, not generated data",
+        description: "The job resource defines tasks, parameters, dependencies, schedule, and serverless environment. The Python task—not the bundle engine—creates the schema, volume, tables, and metric view.",
+        file: "resources/dental_claims_jobs.yml",
+        code: `<span class="key">resources:</span>
+  <span class="key">jobs:</span>
+    <span class="focus-line"><span class="key">dental_claims_historical:</span>
+      <span class="key">name:</span> <span class="value">"[</span><span class="var">\${bundle.target}</span><span class="value">] Dental claims - three-year backfill"</span>
+      <span class="key">tasks:</span>
+        - <span class="key">task_key:</span> <span class="value">generate_historical_data</span>
+          <span class="key">spark_python_task:</span>
+            <span class="key">python_file:</span> <span class="value">../databricks/dental_claims_job.py</span>
+        - <span class="key">task_key:</span> <span class="value">create_claims_metric_view</span>
+          <span class="key">depends_on:</span>
+            - <span class="key">task_key:</span> <span class="value">generate_historical_data</span></span>
+
+    <span class="key">dental_claims_daily:</span>
+      <span class="key">schedule:</span>
+        <span class="key">pause_status:</span> <span class="var">\${var.daily_pause_status}</span>`
+      },
+      {
+        title: "Bind a dashboard definition to data",
+        description: "This resource turns the checked-in Lakeview dashboard JSON into a managed AI/BI dashboard and rewrites its dataset catalog and schema for the selected deployment.",
+        file: "resources/claims_explorer_dashboard.yml",
+        code: `<span class="key">resources:</span>
+  <span class="key">dashboards:</span>
+    <span class="focus-line"><span class="key">claims_explorer:</span>
+      <span class="key">display_name:</span> <span class="value">"[</span><span class="var">\${bundle.target}</span><span class="value">] Dental Claims Explorer"</span>
+      <span class="key">file_path:</span> <span class="value">../databricks/claims_explorer.lvdash.json</span>
+      <span class="key">warehouse_id:</span> <span class="var">\${var.warehouse_id}</span>
+      <span class="key">dataset_catalog:</span> <span class="var">\${var.catalog}</span>
+      <span class="key">dataset_schema:</span> <span class="var">\${var.schema}</span>
+      <span class="key">embed_credentials:</span> <span class="value">false</span></span>`
+      }
+    ];
+
+    const title = document.querySelector("#step-title");
+    const description = document.querySelector("#step-description");
+    const code = document.querySelector("#step-code");
+    const file = document.querySelector("#step-file");
+    const tabs = [...document.querySelectorAll("[data-step]")];
+
+    function showStep(index, moveFocus = false) {
+      const step = steps[index];
+      title.textContent = step.title;
+      description.textContent = step.description;
+      code.innerHTML = step.code;
+      file.textContent = step.file;
+      tabs.forEach((tab, tabIndex) => {
+        tab.setAttribute("aria-selected", String(tabIndex === index));
+        tab.tabIndex = tabIndex === index ? 0 : -1;
+      });
+      if (moveFocus) tabs[index].focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => showStep(index));
+      tab.addEventListener("keydown", event => {
+        if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(event.key)) return;
+        event.preventDefault();
+        const direction = ["ArrowDown", "ArrowRight"].includes(event.key) ? 1 : -1;
+        showStep((index + direction + tabs.length) % tabs.length, true);
+      });
+    });
+    showStep(0);
+
+    const activityRows = [...document.querySelectorAll(".activity-row")];
+    activityRows.forEach(row => {
+      row.addEventListener("click", () => {
+        const button = row.querySelector(".activity-toggle");
+        const detail = document.querySelector(`#${row.dataset.details}`);
+        const isOpen = button.getAttribute("aria-expanded") === "true";
+
+        activityRows.forEach(otherRow => {
+          const otherButton = otherRow.querySelector(".activity-toggle");
+          const otherDetail = document.querySelector(`#${otherRow.dataset.details}`);
+          otherButton.setAttribute("aria-expanded", "false");
+          otherButton.querySelector(".activity-chevron").textContent = "+";
+          otherDetail.hidden = true;
+        });
+
+        if (!isOpen) {
+          button.setAttribute("aria-expanded", "true");
+          button.querySelector(".activity-chevron").textContent = "−";
+          detail.hidden = false;
+        }
+      });
+    });
+
+    const assets = [
+      {
+        title: "Bronze ingestion table: metadata activates a live source",
+        description: "Register one SQL Server or PostgreSQL table in an ingestion control table. A reusable notebook reads enabled rows and applies the configured snapshot, incremental, or CDC strategy instead of requiring a new notebook for every source table.",
+        stage: "Ingest",
+        author: "One reviewed configuration row: Unity Catalog connection name, source schema and table, bronze target, load strategy, cursor or watermark, primary key, and enabled state. Credentials stay in the governed connection or secret—not in this row.",
+        bundle: "Deploy the generic ingestion notebook or Lakeflow pipeline, its job and schedule, environment variables, permissions, and any version-controlled config migration. The bundle delivers the ingestion machinery; the new row tells that machinery what to ingest.",
+        result: "A governed bronze Delta or streaming table containing source-faithful claims rows, ingestion metadata, checkpoint or audit state, and the configured schema-evolution behavior.",
+        code: `<span class="comment">-- config/2026_07_06_add_claim_header.sql</span>
+<span class="key">INSERT INTO</span> <span class="var">\${var.catalog}</span>.ops.ingestion_config (
+  connection_name, source_schema, source_table,
+  target_schema, target_table, load_type,
+  cursor_column, primary_key, enabled
+) <span class="key">VALUES</span> (
+  <span class="value">'claims_sqlserver'</span>, <span class="value">'dbo'</span>, <span class="value">'claim_header'</span>,
+  <span class="value">'bronze'</span>, <span class="value">'claim_header'</span>, <span class="value">'incremental'</span>,
+  <span class="value">'last_modified_at'</span>, <span class="value">'claim_id'</span>, <span class="value">TRUE</span>
+);
+
+<span class="comment">-- The existing ingestion notebook reads enabled rows,</span>
+<span class="comment">-- then creates or updates each configured bronze table.</span>`
+      },
+      {
+        title: "Silver: trustworthy technical records",
+        description: "Standardize types, deduplicate records, resolve late data, and preserve useful source detail. Silver is where raw inputs become dependable building blocks.",
+        stage: "Transform",
+        author: "A SQL model, notebook, Python file, dbt model, or Lakeflow pipeline definition plus data-quality tests.",
+        bundle: "Sync the source and declare the job or pipeline that executes it, including compute, parameters, dependencies, and target catalog.",
+        result: "Governed Delta tables or materialized views in a development or production Unity Catalog schema.",
+        code: `<span class="comment">-- models/silver/claims.sql</span>
+<span class="key">CREATE OR REPLACE TABLE</span> <span class="var">\${var.catalog}</span>.silver.claims <span class="key">AS</span>
+<span class="key">SELECT</span> claim_id, <span class="key">CAST</span>(service_date <span class="key">AS DATE</span>), status
+<span class="key">FROM</span> <span class="var">\${var.catalog}</span>.bronze.claims_raw
+<span class="key">QUALIFY ROW_NUMBER</span>() <span class="key">OVER</span> (
+  <span class="key">PARTITION BY</span> claim_id <span class="key">ORDER BY</span> ingested_at <span class="key">DESC</span>
+) = <span class="value">1</span>;`
+      },
+      {
+        title: "Gold: business-ready data products",
+        description: "Choose a documented grain, encode durable business rules, and expose dimensions and facts that reports can consume without rebuilding logic.",
+        stage: "Model",
+        author: "SQL or pipeline code for facts, dimensions, aggregates, and tests for grain, uniqueness, relationships, accepted values, and freshness.",
+        bundle: "Orchestrate gold after its silver dependencies and inject environment-specific catalog and schema values.",
+        result: "Stable Unity Catalog tables or views such as claim-level facts and payer performance summaries.",
+        code: `<span class="comment">-- models/gold/payer_claim_performance.sql</span>
+<span class="key">CREATE OR REPLACE VIEW</span> <span class="var">\${var.catalog}</span>.gold.payer_claim_performance <span class="key">AS</span>
+<span class="key">SELECT</span>
+  payer_id,
+  <span class="key">COUNT</span>(<span class="key">DISTINCT</span> claim_id) <span class="key">AS</span> claim_count,
+  <span class="key">AVG</span>(status = <span class="value">'denied'</span>) <span class="key">AS</span> denial_rate
+<span class="key">FROM</span> <span class="var">\${var.catalog}</span>.silver.claims
+<span class="key">GROUP BY</span> payer_id;`
+      },
+      {
+        title: "Metric view: one governed meaning",
+        description: "Centralize measures and dimensions so dashboards, SQL users, and Genie ask the same business question with the same denominator.",
+        stage: "Semantic",
+        author: "Metric-view YAML with a source, dimensions, measures, joins, synonyms, and descriptive metadata; test its compiled queries and results.",
+        bundle: "Ship the YAML or SQL wrapper and run its CREATE OR REPLACE statement after the gold source exists. This repository does that in the historical job.",
+        result: "A three-level Unity Catalog view queried with SQL MEASURE expressions and reused across downstream experiences.",
+        code: `<span class="key">version:</span> <span class="value">1.1</span>
+<span class="key">source:</span> <span class="var">\${var.catalog}</span>.gold.fact_claim
+<span class="key">dimensions:</span>
+  - <span class="key">name:</span> <span class="value">payer_name</span>
+    <span class="key">expr:</span> <span class="value">payer_name</span>
+<span class="key">measures:</span>
+  - <span class="key">name:</span> <span class="value">denial_rate</span>
+    <span class="key">expr:</span> <span class="value">SUM(is_denied) / COUNT_IF(is_adjudicated)</span>`
+      },
+      {
+        title: "Table report: governed detail for users",
+        description: "A Looker-like table in an AI/BI dashboard presents rows and columns with sorting, formatting, filters, and parameters over a reusable dataset.",
+        stage: "Consume",
+        author: "A dashboard dataset query and table visualization: visible columns, labels, formats, default sort, filters, links, and page layout.",
+        bundle: "Declare the dashboard resource, bind its catalog, schema, and warehouse, and deploy the serialized dashboard definition with the project.",
+        result: "A draft AI/BI dashboard that can be validated and published for viewers without duplicating core metric logic.",
+        code: `<span class="key">SELECT</span>
+  payer_name,
+  <span class="key">MEASURE</span>(claim_count) <span class="key">AS</span> claims,
+  <span class="key">MEASURE</span>(denial_rate) <span class="key">AS</span> denial_rate
+<span class="key">FROM</span> <span class="var">\${var.catalog}</span>.<span class="var">\${var.schema}</span>.claims_trend_metrics
+<span class="key">GROUP BY</span> payer_name
+<span class="key">ORDER BY</span> denial_rate <span class="key">DESC</span>;`
+      },
+      {
+        title: "Genie Space: governed questions in plain language",
+        description: "A domain-specific chat experience lets users ask natural-language questions while grounding generated SQL in curated Unity Catalog data, instructions, and trusted examples.",
+        stage: "Converse",
+        author: "The serialized Space definition: metric-view data sources, domain instructions, sample questions, trusted example SQL, title, description, and permissions. Test realistic questions interactively in Databricks.",
+        bundle: "Declare a genie_space resource that points to the checked-in .geniespace.json file, resolves the target SQL warehouse, and applies target-specific title, folder, and permissions. This requires the direct deployment engine.",
+        result: "A managed Genie Space in the selected dev, UAT, or prod workspace, connected to that environment's metric view and ready for permitted users to query.",
+        code: `<span class="key">resources:</span>
+  <span class="key">genie_spaces:</span>
+    <span class="key">payer_performance:</span>
+      <span class="key">title:</span> <span class="value">"[\${bundle.target}] Payer Performance"</span>
+      <span class="key">description:</span> <span class="value">Ask governed questions about payer outcomes</span>
+      <span class="key">file_path:</span> <span class="value">../genie/payer_performance.geniespace.json</span>
+      <span class="key">warehouse_id:</span> <span class="var">\${var.warehouse_id}</span>
+      <span class="key">permissions:</span>
+        - <span class="key">group_name:</span> <span class="value">analytics-users</span>
+          <span class="key">level:</span> <span class="value">CAN_RUN</span>`
+      }
+    ];
+
+    const assetTabs = [...document.querySelectorAll("[data-asset]")];
+    function showAsset(index, moveFocus = false) {
+      const asset = assets[index];
+      document.querySelector("#asset-title").textContent = asset.title;
+      document.querySelector("#asset-description").textContent = asset.description;
+      document.querySelector("#asset-stage").textContent = asset.stage;
+      document.querySelector("#asset-author").textContent = asset.author;
+      document.querySelector("#asset-bundle").textContent = asset.bundle;
+      document.querySelector("#asset-result").textContent = asset.result;
+      document.querySelector("#asset-code").innerHTML = asset.code;
+      assetTabs.forEach((tab, tabIndex) => {
+        tab.setAttribute("aria-selected", String(tabIndex === index));
+        tab.tabIndex = tabIndex === index ? 0 : -1;
+      });
+      if (moveFocus) assetTabs[index].focus();
+    }
+
+    assetTabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => showAsset(index));
+      tab.addEventListener("keydown", event => {
+        if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(event.key)) return;
+        event.preventDefault();
+        const direction = ["ArrowDown", "ArrowRight"].includes(event.key) ? 1 : -1;
+        showAsset((index + direction + assetTabs.length) % assetTabs.length, true);
+      });
+    });
+    showAsset(0);
+
+    const fields = ["target", "catalog", "schema", "volume"];
+    function safeValue(id, fallback) {
+      return document.querySelector(`#${id}`).value.trim() || fallback;
+    }
+    function updatePreview() {
+      const targetValue = safeValue("target", "dev");
+      const catalogValue = safeValue("catalog", "workspace");
+      const schemaValue = safeValue("schema", "dental_claims");
+      const volumeValue = safeValue("volume", "generator_state");
+      document.querySelector("#historical-name").textContent = `[${targetValue}] Dental claims - three-year backfill`;
+      document.querySelector("#daily-name").textContent = `[${targetValue}] Dental claims - daily generation`;
+      document.querySelector("#dashboard-name").textContent = `[${targetValue}] Dental Claims Explorer`;
+      document.querySelector("#metric-name").textContent = `${catalogValue}.${schemaValue}.claims_trend_metrics`;
+      document.querySelector("#volume-name").textContent = `${catalogValue}.${schemaValue}.${volumeValue}`;
+      document.querySelector("#deploy-command").textContent =
+        `databricks bundle deploy -t ${targetValue} --var catalog=${catalogValue} --var schema=${schemaValue}`;
+    }
+    fields.forEach(id => document.querySelector(`#${id}`).addEventListener("input", updatePreview));
+    updatePreview();
+
+    function updateProgress() {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+      document.querySelector("#progress").style.width = `${percent}%`;
+    }
+    document.addEventListener("scroll", updateProgress, { passive: true });
+    updateProgress();
+  </script>
+</body>
+</html>

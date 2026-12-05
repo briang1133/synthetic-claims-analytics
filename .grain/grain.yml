@@ -1,0 +1,37 @@
+# Grain configuration for this repo. Grain reads this file from the default branch.
+# Format: https://github.com/briang1133/grain/blob/main/docs/config.md
+# Holds no credentials: the secrets section names secrets in a Databricks secret scope.
+platform: databricks
+
+analytical:
+  # The bundle's dev target looks this warehouse up by name (databricks.yml).
+  warehouse: Serverless Starter Warehouse
+  environments:
+    # Dev and prod share the `workspace` catalog and are told apart by schema.
+    # Grain builds each issue in its own schema, workspace.grain_dev_<issue>, never in dental_claims.
+    dev:
+      catalog: workspace
+      schema_prefix: grain_dev
+    prod:
+      catalog: workspace
+      schema: dental_claims
+
+engine: lakeflow
+
+git:
+  provider: github
+  repo: briang1133/synthetic-claims-analytics
+  default_branch: main
+
+secrets:
+  scope: grain
+  github_app_key: github-app-private-key
+
+policy: .grain/policy.yml
+
+# Asset paths point at this repo's existing layout instead of moving files.
+paths:
+  specs: specs                 # created by Grain when the first issue is planned
+  pipelines: pipelines         # Grain-built Lakeflow pipeline SQL; the Python generator stays as is
+  metric_views: metric_views   # the metric view YAML moves here in Grain M3
+  dashboards: databricks       # existing .lvdash.json files

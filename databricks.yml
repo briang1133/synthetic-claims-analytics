@@ -1,0 +1,38 @@
+bundle:
+  name: dental_synthetic_data_generator
+
+include:
+  - resources/*.yml
+
+sync:
+  include:
+    - clearinghouse_data_generator.py
+    - databricks/**
+  exclude:
+    - databricks/*.lvdash.json
+
+variables:
+  catalog:
+    description: Existing Unity Catalog catalog to use
+    default: workspace
+  schema:
+    description: Schema created for the dental claims model
+    default: dental_claims
+  volume:
+    description: Volume used for generator state and Parquet checkpoints
+    default: generator_state
+  timezone:
+    description: Timezone used to determine the completed business day
+    default: America/Chicago
+  daily_pause_status:
+    description: PAUSED for initial deployment; use UNPAUSED after backfill
+    default: PAUSED
+  warehouse_id:
+    description: SQL warehouse used by the Claims Explorer dashboard
+    lookup:
+      warehouse: Serverless Starter Warehouse
+
+targets:
+  dev:
+    default: true
+    mode: development

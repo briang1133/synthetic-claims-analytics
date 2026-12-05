@@ -1,0 +1,205 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "11111111111111111111111111111111",
+        "question": [
+          "How have monthly rejection and denial rates changed over the last year?"
+        ]
+      },
+      {
+        "id": "22222222222222222222222222222222",
+        "question": [
+          "Which payers have the highest denial rate with at least 100 adjudicated claims?"
+        ]
+      },
+      {
+        "id": "33333333333333333333333333333333",
+        "question": [
+          "Which CDT codes are driving the most denials?"
+        ]
+      },
+      {
+        "id": "44444444444444444444444444444444",
+        "question": [
+          "What are the most common denial categories by payer?"
+        ]
+      },
+      {
+        "id": "55555555555555555555555555555555",
+        "question": [
+          "Do claims with attachments have lower denial rates?"
+        ]
+      },
+      {
+        "id": "66666666666666666666666666666666",
+        "question": [
+          "Which submitting organizations have the highest rejection rates?"
+        ]
+      },
+      {
+        "id": "77777777777777777777777777777777",
+        "question": [
+          "How many claims were initially rejected and later denied?"
+        ]
+      },
+      {
+        "id": "dddddddddddddddddddddddddddddddd",
+        "question": [
+          "How many days does it take from the date of service until the clearinghouse receives the claim, by practice?"
+        ]
+      },
+      {
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "question": [
+          "Which clearinghouse edit categories cause the most holds, and how many were auto-released?"
+        ]
+      },
+      {
+        "id": "ffffffffffffffffffffffffffffffff",
+        "question": [
+          "How long does it take from the date of service to payment, by payment month?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "metric_views": [
+      {
+        "identifier": "workspace.dental_claims.claims_trend_metrics",
+        "description": [
+          "Governed dental claim trend measures at claim grain, including distinct pre-adjudication rejection and final payer denial metrics."
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "88888888888888888888888888888888",
+        "content": [
+          "Analyze synthetic dental claims at claim grain. A rejection is a pre-adjudication 277CA rejection. A denial is a final denied 835 adjudication. Never combine them unless the user asks for combined adverse claims. Use initial_rejection_rate for rejections and denial_rate for denials. State the denominator when presenting a rate. Use service_month for monthly trend questions. For payer rankings, require a meaningful adjudicated claim count and show that count. Treat all people and organizations as synthetic. The claim timeline has three stages. Practice stage: service_date to clearinghouse_received_date, driven by chart sign-off and RCM review; use average_days_service_to_received or median_days_service_to_received. Clearinghouse stage: clearinghouse_received_date to payer_submission_date; use average_days_received_to_payer_submission. Payer stage: payer_submission_date to payment; use average_days_payer_submission_to_payment. For end-to-end lag use average_days_service_to_payer_submission or average_days_service_to_payment. Payment means a paid or partially paid 835; denied claims have no payment_date. Slice payment-lag questions by service_month or payment_month, never payer_submission_month, because recent submission months only contain fast-paying claims. clearinghouse_release_method is passed_edits, corrected_by_provider, or auto_released (sent to the payer 30 days after receipt without a provider correction). clearinghouse_hold_rate divides held claims by all received claims; auto_release_rate divides auto-released claims by released held claims. Claims with claim_status held_at_clearinghouse have not reached the payer."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "01f17b47d35812c3bef90acd8f418846",
+        "question": [
+          "Who are the top 10 payers with the highest denial rates (among those with ≥100 adjudicated claims)?"
+        ],
+        "sql": [
+          "SELECT\n",
+          "  `payer_name`,\n",
+          "  MEASURE(`adjudicated_claim_count`) AS `adjudicated_claims`,\n",
+          "  MEASURE(`denial_count`) AS `denied_claims`,\n",
+          "  MEASURE(`denial_rate`) AS `denial_rate`\n",
+          "FROM\n",
+          "  `workspace`.`dental_claims`.`claims_trend_metrics`\n",
+          "GROUP BY\n",
+          "  ALL\n",
+          "HAVING\n",
+          "  MEASURE(`adjudicated_claim_count`) >= 100\n",
+          "ORDER BY\n",
+          "  `denial_rate` DESC\n",
+          "LIMIT 10"
+        ]
+      },
+      {
+        "id": "01f17b8d0a7f1978b8b8421acc676ac2",
+        "question": [
+          "What are the top procedures with documentation denials? "
+        ],
+        "sql": [
+          "SELECT\n",
+          "  `primary_cdt_code`,\n",
+          "  MEASURE(`claim_count`) AS total_claims,\n",
+          "  MEASURE(`denial_count`) AS documentation_denials\n",
+          "FROM\n",
+          "  `workspace`.`dental_claims`.`claims_trend_metrics`\n",
+          "WHERE\n",
+          "  `denial_reason_category` = 'documentation'\n",
+          "  AND `primary_cdt_code` IS NOT NULL\n",
+          "GROUP BY\n",
+          "  ALL\n",
+          "ORDER BY\n",
+          "  documentation_denials DESC\n",
+          "LIMIT 15"
+        ]
+      },
+      {
+        "id": "99999999999999999999999999999999",
+        "question": [
+          "How have monthly rejection and denial rates changed over the last year?"
+        ],
+        "sql": [
+          "SELECT service_month, MEASURE(claim_count) AS claims, MEASURE(initial_rejection_rate) AS rejection_rate, MEASURE(denial_rate) AS denial_rate FROM workspace.dental_claims.claims_trend_metrics WHERE service_month >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -12) GROUP BY service_month ORDER BY service_month"
+        ]
+      },
+      {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "question": [
+          "Which payers have the highest denial rate with at least 100 adjudicated claims?"
+        ],
+        "sql": [
+          "SELECT payer_name, MEASURE(adjudicated_claim_count) AS adjudicated_claims, MEASURE(denial_count) AS denied_claims, MEASURE(denial_rate) AS denial_rate FROM workspace.dental_claims.claims_trend_metrics GROUP BY payer_name HAVING MEASURE(adjudicated_claim_count) >= 100 ORDER BY denial_rate DESC"
+        ]
+      },
+      {
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "question": [
+          "What are the most common denial categories?"
+        ],
+        "sql": [
+          "SELECT denial_reason_category, MEASURE(denial_count) AS denied_claims FROM workspace.dental_claims.claims_trend_metrics WHERE claim_status = 'denied' GROUP BY denial_reason_category ORDER BY denied_claims DESC"
+        ]
+      },
+      {
+        "id": "cccccccccccccccccccccccccccccccc",
+        "question": [
+          "How many claims were initially rejected and later denied?"
+        ],
+        "sql": [
+          "SELECT adverse_outcome_type, MEASURE(claim_count) AS claims FROM workspace.dental_claims.claims_trend_metrics WHERE adverse_outcome_type = 'rejected_then_denied' GROUP BY adverse_outcome_type"
+        ]
+      },
+      {
+        "id": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+        "question": [
+          "How long does it take from the date of service to payment, by payment month?"
+        ],
+        "sql": [
+          "SELECT payment_month, MEASURE(payment_count) AS paid_claims, MEASURE(average_days_service_to_payment) AS avg_days_service_to_payment, MEASURE(average_days_payer_submission_to_payment) AS avg_days_payer_to_payment FROM workspace.dental_claims.claims_trend_metrics WHERE payment_month >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -12) AND payment_month < DATE_TRUNC('MONTH', CURRENT_DATE()) GROUP BY payment_month ORDER BY payment_month"
+        ]
+      },
+      {
+        "id": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+        "question": [
+          "Which clearinghouse edit categories cause the most holds, and how many were auto-released?"
+        ],
+        "sql": [
+          "SELECT clearinghouse_hold_reason, MEASURE(clearinghouse_hold_count) AS held_claims, MEASURE(auto_release_count) AS auto_released_claims, MEASURE(auto_release_rate) AS auto_release_rate FROM workspace.dental_claims.claims_trend_metrics WHERE clearinghouse_hold_reason IS NOT NULL GROUP BY clearinghouse_hold_reason ORDER BY held_claims DESC"
+        ]
+      },
+      {
+        "id": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+        "question": [
+          "Which practices take the longest to send claims to the clearinghouse?"
+        ],
+        "sql": [
+          "SELECT submitting_organization_name, MEASURE(claim_count) AS claims, MEASURE(average_days_service_to_received) AS avg_days_service_to_received, MEASURE(median_days_service_to_received) AS median_days_service_to_received FROM workspace.dental_claims.claims_trend_metrics GROUP BY submitting_organization_name HAVING MEASURE(claim_count) >= 100 ORDER BY avg_days_service_to_received DESC LIMIT 10"
+        ]
+      },
+      {
+        "id": "d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3",
+        "question": [
+          "Do auto-released claims get rejected or denied more often?"
+        ],
+        "sql": [
+          "SELECT clearinghouse_release_method, MEASURE(claim_count) AS claims, MEASURE(initial_rejection_rate) AS initial_rejection_rate, MEASURE(adjudicated_claim_count) AS adjudicated_claims, MEASURE(denial_rate) AS denial_rate FROM workspace.dental_claims.claims_trend_metrics WHERE clearinghouse_release_method IS NOT NULL GROUP BY clearinghouse_release_method ORDER BY clearinghouse_release_method"
+        ]
+      }
+    ]
+  }
+}
