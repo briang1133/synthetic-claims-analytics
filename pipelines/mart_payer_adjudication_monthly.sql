@@ -8,7 +8,7 @@
 -- grain:definition adjudicated_claim_count: count of claims with a final_adjudication_date
 -- grain:definition median_days_to_adjudication: percentile(days_to_adjudication, 0.5)
 -- grain:definition p90_days_to_adjudication: percentile(days_to_adjudication, 0.9)
--- grain:definition paid_claim_count: count of claims with claim_status = 'paid'
+-- grain:definition paid_claim_count: count of claims with claim_status in ('paid', 'partially_paid')
 -- grain:definition paid_amount: sum(fact_claim.paid_amount)
 CREATE OR REFRESH MATERIALIZED VIEW mart_payer_adjudication_monthly (
   payer_organization_id STRING COMMENT 'The payer, as dim_organization.organization_id.',
@@ -17,7 +17,7 @@ CREATE OR REFRESH MATERIALIZED VIEW mart_payer_adjudication_monthly (
   adjudicated_claim_count BIGINT COMMENT 'Claims adjudicated in the month (paid, partially paid or denied).',
   median_days_to_adjudication DOUBLE COMMENT 'Median calendar days from payer submission to 835 remittance.',
   p90_days_to_adjudication DOUBLE COMMENT '90th percentile calendar days from payer submission to 835 remittance.',
-  paid_claim_count BIGINT COMMENT 'Claims with status paid. Partially paid claims are not counted.',
+  paid_claim_count BIGINT COMMENT 'Claims with status paid or partially paid.',
   paid_amount DECIMAL(18,2) COMMENT 'Total paid amount of the month\'s adjudicated claims.'
 )
 COMMENT 'How quickly each payer adjudicates claims, and how much it pays, by month of final adjudication.'
@@ -28,10 +28,10 @@ SELECT
   fc.payer_organization_id AS payer_organization_id,
   o.organization_name AS payer_name,
   CAST(date_trunc('MONTH', fc.final_adjudication_date) AS DATE) AS adjudication_month,
-  COUNT(*) AS adjudicated_claim_count,
+  CAST(COUNT(*) AS BIGINT) AS adjudicated_claim_count,
   CAST(percentile(fc.days_to_adjudication, 0.5) AS DOUBLE) AS median_days_to_adjudication,
   CAST(percentile(fc.days_to_adjudication, 0.9) AS DOUBLE) AS p90_days_to_adjudication,
-  SUM(CASE WHEN fc.claim_status = 'paid' THEN 1 ELSE 0 END) AS paid_claim_count,
+  CAST(SUM(CASE WHEN fc.claim_status IN ('paid','partially_paid') THEN 1 ELSE 0 END) AS BIGINT) AS paid_claim_count,
   CAST(SUM(fc.paid_amount) AS DECIMAL(18,2)) AS paid_amount
 FROM workspace.dental_claims.fact_claim AS fc
 JOIN workspace.dental_claims.dim_organization AS o
