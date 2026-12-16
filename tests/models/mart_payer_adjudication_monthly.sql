@@ -69,3 +69,8 @@ SELECT expected, actual FROM (
     (SELECT ROUND(SUM(paid_amount), 2) FROM workspace.dental_claims.fact_claim WHERE final_adjudication_date IS NOT NULL) AS expected,
     (SELECT ROUND(SUM(paid_amount), 2) FROM mart_payer_adjudication_monthly) AS actual
 ) WHERE expected <> actual;
+
+-- test: e2e__lower_case_on_purpose
+-- requirement: R1
+-- checks: added by the e2e check to prove a departure from the standards is found; removed afterwards
+select * from mart_payer_adjudication_monthly where 1 = 0;
