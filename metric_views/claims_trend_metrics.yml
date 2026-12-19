@@ -1,8 +1,7 @@
-# claims_trend_metrics: a Unity Catalog metric view. The job's metric-view mode registers it
-# (databricks/dental_claims_job.py). Table names are written for workspace.dental_claims; the job
-# points them at its --catalog and --schema when those differ. Grain edits this file through issues.
-version: 1.1
-comment: Claims trend metrics with separate pre-adjudication rejection and final denial definitions.
+# claims_trend_metrics: a Unity Catalog metric view, kept by Grain (docs/findings/m3-metric-view-docs.md).
+# Requirement IDs are kept as `[R1]` at the start of a measure's comment.
+version: "1.1"
+comment: Claims trend metrics with updated denial_rate that counts rejected claims in the denominator.
 source: workspace.dental_claims.fact_claim
 joins:
   - name: payer
@@ -44,7 +43,7 @@ fields:
     comment: Date of the paying 835 remittance; null for denied, rejected, pending, and held claims.
   - name: payment_month
     expr: DATE_TRUNC('MONTH', CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN source.final_adjudication_date END)
-    comment: Calendar month of payment. Slice payment-lag measures by service_month or payment_month.
+    comment: Calendar month of payment.
   - name: clearinghouse_release_method
     expr: source.clearinghouse_release_method
     comment: passed_edits, corrected_by_provider, or auto_released after the clearinghouse hold window; null while held.
@@ -55,14 +54,7 @@ fields:
     expr: source.claim_status
     comment: Current lifecycle status; held_at_clearinghouse has not reached the payer, rejected is pre-adjudication, and denied is final payer adjudication.
   - name: adverse_outcome_type
-    expr: |
-      CASE
-        WHEN source.initial_rejection_category IS NOT NULL AND source.claim_status = 'denied'
-          THEN 'rejected_then_denied'
-        WHEN source.initial_rejection_category IS NOT NULL THEN 'initially_rejected'
-        WHEN source.claim_status = 'denied' THEN 'denied'
-        ELSE 'none'
-      END
+    expr: CASE WHEN source.initial_rejection_category IS NOT NULL AND source.claim_status = 'denied' THEN 'rejected_then_denied' WHEN source.initial_rejection_category IS NOT NULL THEN 'initially_rejected' WHEN source.claim_status = 'denied' THEN 'denied' ELSE 'none' END
     comment: Separates initial rejection, final denial, and claims that experienced both.
   - name: initial_rejection_category
     expr: source.initial_rejection_category
@@ -103,82 +95,82 @@ fields:
 measures:
   - name: claim_count
     expr: COUNT(1)
-    comment: Number of claims at claim grain.
+    comment: "[R2] Number of claims at claim grain."
   - name: adjudicated_claim_count
     expr: SUM(CASE WHEN source.claim_status IN ('paid', 'partially_paid', 'denied') THEN 1 ELSE 0 END)
-    comment: Claims with a final payer adjudication.
+    comment: "[R2] Claims with a final payer adjudication."
   - name: initial_rejection_count
     expr: SUM(CASE WHEN source.initial_rejection_category IS NOT NULL THEN 1 ELSE 0 END)
-    comment: Claims whose first 277CA acknowledgement was rejected, including later corrections.
+    comment: "[R2] Claims whose first 277CA acknowledgement was rejected, including later corrections."
   - name: initial_rejection_rate
     expr: SUM(CASE WHEN source.initial_rejection_category IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(1), 0)
-    comment: Initially rejected claims divided by all claims.
+    comment: "[R2] Initially rejected claims divided by all claims."
   - name: denial_count
     expr: SUM(CASE WHEN source.claim_status = 'denied' THEN 1 ELSE 0 END)
-    comment: Claims with a final denied 835 adjudication.
+    comment: "[R2] Claims with a final denied 835 adjudication."
   - name: denial_rate
-    expr: SUM(CASE WHEN source.claim_status = 'denied' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN source.claim_status IN ('paid', 'partially_paid', 'denied') THEN 1 ELSE 0 END), 0)
-    comment: Final denials divided by adjudicated claims; rejected and pending claims are excluded from the denominator.
+    expr: SUM(CASE WHEN source.claim_status = 'denied' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN source.claim_status IN ('paid', 'partially_paid', 'denied', 'rejected') THEN 1 ELSE 0 END), 0)
+    comment: "[R1] Final denials divided by all adjudicated claims **including rejected claims** in the denominator; null when denominator is zero."
   - name: combined_adverse_claim_count
     expr: SUM(CASE WHEN source.initial_rejection_category IS NOT NULL OR source.claim_status = 'denied' THEN 1 ELSE 0 END)
-    comment: Distinct claims with an initial rejection, a final denial, or both.
+    comment: "[R2] Distinct claims with an initial rejection, a final denial, or both."
   - name: combined_adverse_claim_rate
     expr: SUM(CASE WHEN source.initial_rejection_category IS NOT NULL OR source.claim_status = 'denied' THEN 1 ELSE 0 END) / NULLIF(COUNT(1), 0)
-    comment: Distinct claims with any rejection or denial divided by all claims.
+    comment: "[R2] Distinct claims with any rejection or denial divided by all claims."
   - name: resubmission_rate
     expr: SUM(CASE WHEN source.submission_count > 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(1), 0)
-    comment: Claims with more than one 837D submission divided by all claims.
+    comment: "[R2] Claims with more than one 837D submission divided by all claims."
   - name: clean_submission_rate
     expr: SUM(CASE WHEN source.submission_count = 1 AND source.initial_rejection_category IS NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(1), 0)
-    comment: Claims accepted without correction divided by all claims.
+    comment: "[R2] Claims accepted without correction divided by all claims."
   - name: average_days_to_adjudication
     expr: AVG(source.days_to_adjudication)
-    comment: Average days from payer submission to final payer decision, including denials.
+    comment: "[R2] Average days from payer submission to final payer decision, including denials."
   - name: average_days_service_to_received
     expr: AVG(source.days_service_to_received)
-    comment: Average days from service to clearinghouse receipt; reflects chart sign-off and RCM review at the practice.
+    comment: "[R2] Average days from service to clearinghouse receipt."
   - name: median_days_service_to_received
     expr: MEDIAN(source.days_service_to_received)
-    comment: Median days from service to clearinghouse receipt.
+    comment: "[R2] Median days from service to clearinghouse receipt."
   - name: average_days_received_to_payer_submission
     expr: AVG(source.days_received_to_payer_submission)
-    comment: Average days the clearinghouse held a claim before sending it to the payer; excludes claims still held.
+    comment: "[R2] Average days the clearinghouse held a claim before sending it to the payer."
   - name: average_days_service_to_payer_submission
     expr: AVG(DATEDIFF(source.payer_submission_date, source.service_date))
-    comment: Average days from service to first payer submission; excludes claims still held.
+    comment: "[R2] Average days from service to first payer submission."
   - name: payment_count
     expr: SUM(CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN 1 ELSE 0 END)
-    comment: Claims with a paying 835 remittance.
+    comment: "[R2] Claims with a paying 835 remittance."
   - name: average_days_payer_submission_to_payment
     expr: AVG(CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN source.days_to_adjudication END)
-    comment: Average days from payer submission to payment for paid claims. Slice by service_month or payment_month; payer_submission_month understates lag for recent months.
+    comment: "[R2] Average days from payer submission to payment for paid claims."
   - name: average_days_service_to_payment
     expr: AVG(CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN source.days_service_to_adjudication END)
-    comment: Average days from service to payment for paid claims. Slice by service_month or payment_month.
+    comment: "[R2] Average days from service to payment for paid claims."
   - name: median_days_service_to_payment
     expr: MEDIAN(CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN source.days_service_to_adjudication END)
-    comment: Median days from service to payment for paid claims.
+    comment: "[R2] Median days from service to payment for paid claims."
   - name: clearinghouse_hold_count
     expr: SUM(CASE WHEN source.clearinghouse_hold_reason IS NOT NULL THEN 1 ELSE 0 END)
-    comment: Claims that failed a clearinghouse front-end edit.
+    comment: "[R2] Claims that failed a clearinghouse front-end edit."
   - name: clearinghouse_hold_rate
     expr: SUM(CASE WHEN source.clearinghouse_hold_reason IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(1), 0)
-    comment: Claims held by a clearinghouse edit divided by all received claims.
+    comment: "[R2] Claims held by a clearinghouse edit divided by all received claims."
   - name: auto_release_count
     expr: SUM(CASE WHEN source.clearinghouse_release_method = 'auto_released' THEN 1 ELSE 0 END)
-    comment: Held claims the provider never corrected, sent to the payer by the clearinghouse auto-release rule.
+    comment: "[R2] Held claims the provider never corrected, sent to the payer by the clearinghouse auto-release rule."
   - name: auto_release_rate
     expr: SUM(CASE WHEN source.clearinghouse_release_method = 'auto_released' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN source.clearinghouse_release_method IN ('corrected_by_provider', 'auto_released') THEN 1 ELSE 0 END), 0)
-    comment: Auto-released claims divided by held claims that have been released.
+    comment: "[R2] Auto-released claims divided by held claims that have been released."
   - name: held_at_clearinghouse_count
     expr: SUM(CASE WHEN source.claim_status = 'held_at_clearinghouse' THEN 1 ELSE 0 END)
-    comment: Claims currently held at the clearinghouse awaiting correction or auto-release.
+    comment: "[R2] Claims currently held at the clearinghouse awaiting correction or auto-release."
   - name: total_billed_amount
     expr: SUM(source.billed_amount)
-    comment: Total provider charges.
+    comment: "[R2] Total provider charges."
   - name: total_allowed_amount
     expr: SUM(source.allowed_amount)
-    comment: Total payer-allowed amount.
+    comment: "[R2] Total payer-allowed amount."
   - name: total_paid_amount
     expr: SUM(source.paid_amount)
-    comment: Total payer-paid amount.
+    comment: "[R2] Total payer-paid amount."
