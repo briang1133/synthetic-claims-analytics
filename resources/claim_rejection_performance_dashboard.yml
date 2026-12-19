@@ -3,4 +3,6 @@ resources:
     claim_rejection_performance:
       display_name: "Dental Claim Rejection Performance Analysis 2026-07-03 06:25:18"
       warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema}
       file_path: ../databricks/claim_rejection_performance.lvdash.json
