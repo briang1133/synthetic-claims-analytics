@@ -148,8 +148,9 @@ benchmarks as the question set grows.
 
 Grain's agents build models in per-issue dev schemas and open pull requests; they never deploy to
 prod. When a pull request merges, `.github/workflows/deploy-prod.yml` deploys the bundle's `prod`
-target and refreshes the `grain_models` pipeline (`resources/grain_models.pipeline.yml`, which
-Grain keeps up to date) as the deploy service principal. Grain reads that job's result on the merge
+target, refreshes the `grain_models` pipeline (`resources/grain_models.pipeline.yml`, which
+Grain keeps up to date) and registers every `metric_views/<name>.yml` as a metric view in
+`workspace.dental_claims`, all as the deploy service principal. Grain reads that job's result on the merge
 commit and records the deployment on the issue.
 
 1. In this repo: **Settings → Secrets and variables → Actions**. Add `DATABRICKS_HOST` (a variable),
@@ -170,7 +171,18 @@ commit and records the deployment on the issue.
    GRANT USE SCHEMA, SELECT ON SCHEMA workspace.dental_claims TO `<you or your team's group>`;
    ```
 
-   Grain's `bundle/scripts/grant-deploy.sh` does both grants in one go.
+   Registering metric views also needs **Can use** on the SQL warehouse for that principal
+   (**SQL Warehouses → Serverless Starter Warehouse → Permissions**), and the principal must own,
+   or have MANAGE on, each metric view it replaces. `claims_trend_metrics` was first created by
+   this repo's job, so as its owner grant MANAGE once (only a metastore admin can hand ownership to
+   a service principal; the first deploy that replaces the view becomes its owner):
+
+   ```sql
+   GRANT MANAGE ON VIEW workspace.dental_claims.claims_trend_metrics TO `<deploy-principal-application-id>`;
+   ```
+
+   Grain's `bundle/scripts/grant-deploy.sh` does the grants in one go (with `WAREHOUSE` set for
+   the warehouse); the MANAGE grant on the view is yours to make.
 
 3. Run **Actions → Deploy to prod → Run workflow** once on `main`. Later merges deploy on their own.
 
