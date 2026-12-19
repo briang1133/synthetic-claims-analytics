@@ -172,16 +172,17 @@ commit and records the deployment on the issue.
    ```
 
    Registering metric views also needs **Can use** on the SQL warehouse for that principal
-   (**SQL Warehouses → Serverless Starter Warehouse → Permissions**), and the principal must own
-   each metric view it replaces. `claims_trend_metrics` was first created by this repo's job, so
-   hand it over once:
+   (**SQL Warehouses → Serverless Starter Warehouse → Permissions**), and the principal must own,
+   or have MANAGE on, each metric view it replaces. `claims_trend_metrics` was first created by
+   this repo's job, so as its owner grant MANAGE once (only a metastore admin can hand ownership to
+   a service principal; the first deploy that replaces the view becomes its owner):
 
    ```sql
-   ALTER VIEW workspace.dental_claims.claims_trend_metrics OWNER TO `<deploy-principal-application-id>`;
+   GRANT MANAGE ON VIEW workspace.dental_claims.claims_trend_metrics TO `<deploy-principal-application-id>`;
    ```
 
    Grain's `bundle/scripts/grant-deploy.sh` does the grants in one go (with `WAREHOUSE` set for
-   the warehouse); the ownership change is yours to make.
+   the warehouse); the MANAGE grant on the view is yours to make.
 
 3. Run **Actions → Deploy to prod → Run workflow** once on `main`. Later merges deploy on their own.
 
