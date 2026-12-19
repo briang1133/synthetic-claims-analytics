@@ -58,6 +58,21 @@ class DatabricksJobTests(unittest.TestCase):
             definition,
         )
 
+    def test_metric_view_is_read_from_its_yaml_file(self):
+        definition = DATABRICKS_JOB._metric_view_yaml(
+            "workspace", "dental_claims"
+        )
+        self.assertTrue(definition.startswith("version: 1.1\n"))
+        self.assertNotIn("# claims_trend_metrics", definition)
+
+    def test_metric_view_points_at_another_catalog_and_schema(self):
+        definition = DATABRICKS_JOB._metric_view_yaml("main", "claims")
+        self.assertIn("source: main.claims.fact_claim", definition)
+        self.assertIn("source: main.claims.dim_organization", definition)
+        self.assertNotIn("workspace.dental_claims", definition)
+        with self.assertRaises(ValueError):
+            DATABRICKS_JOB._metric_view_yaml("main; DROP", "claims")
+
     def test_metric_view_has_clearinghouse_lag_measures(self):
         definition = DATABRICKS_JOB._metric_view_yaml(
             "workspace", "dental_claims"

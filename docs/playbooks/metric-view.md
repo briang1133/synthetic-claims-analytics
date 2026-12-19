@@ -45,9 +45,11 @@ have different denominators.
    repeatable deployment task.
 10. Parameterize catalog and schema references.
 
-This repository generates the YAML in
-`databricks/dental_claims_job.py::_metric_view_yaml` and creates
-`claims_trend_metrics` as the second task of the historical Job.
+This repository keeps the YAML in `metric_views/claims_trend_metrics.yml`,
+written for `workspace.dental_claims`. The historical Job's second task reads
+it (`databricks/dental_claims_job.py::_metric_view_yaml`), points its table
+names at the Job's catalog and schema, and creates or replaces
+`claims_trend_metrics`.
 
 ## 3. QA
 
