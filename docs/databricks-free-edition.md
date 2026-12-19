@@ -144,6 +144,30 @@ starter questions, rejection-versus-denial instructions, and validated SQL
 examples. Open the Space in **Genie**, review the generated answers, and add
 benchmarks as the question set grows.
 
+## 8. Deploy to prod on every merge (Grain)
+
+Grain's agents build models in per-issue dev schemas and open pull requests; they never deploy to
+prod. When a pull request merges, `.github/workflows/deploy-prod.yml` deploys the bundle's `prod`
+target and refreshes the `grain_models` pipeline (`resources/grain_models.pipeline.yml`, which
+Grain keeps up to date) as the deploy service principal. Grain reads that job's result on the merge
+commit and records the deployment on the issue.
+
+1. In this repo: **Settings → Secrets and variables → Actions**. Add `DATABRICKS_HOST` (a variable),
+   and `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET` (secrets) for the deploy service
+   principal: the one that deploys Grain, or another one. Never Grain's app identity.
+2. Let that principal write to the prod schema, in the SQL editor:
+
+   ```sql
+   GRANT USE CATALOG ON CATALOG workspace TO `<deploy-principal-application-id>`;
+   GRANT USE SCHEMA, SELECT, CREATE TABLE, CREATE MATERIALIZED VIEW
+     ON SCHEMA workspace.dental_claims TO `<deploy-principal-application-id>`;
+   ```
+
+3. Run **Actions → Deploy to prod → Run workflow** once on `main`. Later merges deploy on their own.
+
+The prod target deploys the whole bundle. Its jobs stay paused (`daily_pause_status`), so the dev
+target's jobs keep generating the data.
+
 ## Free Edition constraints
 
 This is appropriate for personal learning and prototyping, not commercial
