@@ -163,6 +163,15 @@ commit and records the deployment on the issue.
      ON SCHEMA workspace.dental_claims TO `<deploy-principal-application-id>`;
    ```
 
+   The pipeline runs as that principal, so it owns each model it builds and nobody else can read a
+   new model at first. Grant readers SELECT on the schema once; it covers models added later:
+
+   ```sql
+   GRANT USE SCHEMA, SELECT ON SCHEMA workspace.dental_claims TO `<you or your team's group>`;
+   ```
+
+   Grain's `bundle/scripts/grant-deploy.sh` does both grants in one go.
+
 3. Run **Actions → Deploy to prod → Run workflow** once on `main`. Later merges deploy on their own.
 
 The prod target deploys the whole bundle. Its jobs stay paused (`daily_pause_status`), so the dev
