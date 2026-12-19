@@ -36,3 +36,9 @@ targets:
   dev:
     default: true
     mode: development
+  # Deployed by .github/workflows/deploy-prod.yml on every merge to main, as the deploy service
+  # principal, never as Grain's agents. One copy per principal, under its own folder.
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
