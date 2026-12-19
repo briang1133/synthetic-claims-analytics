@@ -334,3 +334,7 @@ Set `DENTAL_DATA_DIR` when the generated files are outside `output/medium`:
 ```bash
 DENTAL_DATA_DIR=/path/to/data jupyter notebook notebooks/01_exploration.ipynb
 ```
+
+## Licence
+
+Licensed under the [Apache License 2.0](LICENSE), the same as Grain.
