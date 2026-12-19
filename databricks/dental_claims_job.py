@@ -308,194 +308,44 @@ def _daily(args, spark, raw_path: Path) -> None:
         )
 
 
-def _metric_view_yaml(catalog: str, schema: str) -> str:
-    source = f"{catalog}.{schema}"
-    return f"""version: 1.1
-comment: Claims trend metrics with separate pre-adjudication rejection and final denial definitions.
-source: {source}.fact_claim
-joins:
-  - name: payer
-    source: {source}.dim_organization
-    on: source.payer_organization_id = payer.organization_id
-  - name: submitter
-    source: {source}.dim_organization
-    on: source.submitting_organization_id = submitter.organization_id
-  - name: patient
-    source: {source}.dim_patient
-    on: source.patient_key = patient.patient_key
-  - name: practitioner
-    source: {source}.dim_practitioner
-    on: source.performing_practitioner_key = practitioner.practitioner_key
-fields:
-  - name: service_date
-    expr: source.service_date
-    comment: Date dental care was provided.
-  - name: service_month
-    expr: DATE_TRUNC('MONTH', source.service_date)
-    comment: Calendar month of service.
-  - name: service_year
-    expr: YEAR(source.service_date)
-    comment: Calendar year of service.
-  - name: clearinghouse_received_date
-    expr: source.clearinghouse_received_date
-    comment: Date the practice transmitted the claim to the clearinghouse.
-  - name: clearinghouse_received_month
-    expr: DATE_TRUNC('MONTH', source.clearinghouse_received_date)
-    comment: Calendar month the clearinghouse received the claim.
-  - name: payer_submission_date
-    expr: source.payer_submission_date
-    comment: Date the clearinghouse first sent the claim to the payer; null while held at the clearinghouse.
-  - name: payer_submission_month
-    expr: DATE_TRUNC('MONTH', source.payer_submission_date)
-    comment: Calendar month the claim was first sent to the payer.
-  - name: payment_date
-    expr: CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN source.final_adjudication_date END
-    comment: Date of the paying 835 remittance; null for denied, rejected, pending, and held claims.
-  - name: payment_month
-    expr: DATE_TRUNC('MONTH', CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN source.final_adjudication_date END)
-    comment: Calendar month of payment. Slice payment-lag measures by service_month or payment_month.
-  - name: clearinghouse_release_method
-    expr: source.clearinghouse_release_method
-    comment: passed_edits, corrected_by_provider, or auto_released after the clearinghouse hold window; null while held.
-  - name: clearinghouse_hold_reason
-    expr: source.clearinghouse_hold_reason
-    comment: Business category of the clearinghouse front-end edit that held the claim.
-  - name: claim_status
-    expr: source.claim_status
-    comment: Current lifecycle status; held_at_clearinghouse has not reached the payer, rejected is pre-adjudication, and denied is final payer adjudication.
-  - name: adverse_outcome_type
-    expr: |
-      CASE
-        WHEN source.initial_rejection_category IS NOT NULL AND source.claim_status = 'denied'
-          THEN 'rejected_then_denied'
-        WHEN source.initial_rejection_category IS NOT NULL THEN 'initially_rejected'
-        WHEN source.claim_status = 'denied' THEN 'denied'
-        ELSE 'none'
-      END
-    comment: Separates initial rejection, final denial, and claims that experienced both.
-  - name: initial_rejection_category
-    expr: source.initial_rejection_category
-    comment: Business category from the first rejected 277CA; remains populated after correction.
-  - name: denial_reason_category
-    expr: source.denial_reason_category
-    comment: Business category for a final 835 denial.
-  - name: denial_reason_code
-    expr: source.denial_reason_code
-    comment: X12 Claim Adjustment Reason Code for a final denial.
-  - name: denial_adjustment_group_code
-    expr: source.denial_adjustment_group_code
-    comment: X12 adjustment group assigning denied-balance responsibility.
-  - name: primary_cdt_code
-    expr: source.primary_cdt_code
-    comment: Representative CDT procedure code for the claim.
-  - name: has_attachment
-    expr: source.has_attachment
-    comment: Whether the claim lifecycle includes or schedules a 275 attachment.
-  - name: payer_name
-    expr: payer.organization_name
-    comment: Adjudicating dental payer.
-  - name: payer_size_tier
-    expr: payer.size_tier
-    comment: Synthetic payer size segment.
-  - name: submitting_organization_name
-    expr: submitter.organization_name
-    comment: Practice or DSO that submitted the claim.
-  - name: submitting_organization_type
-    expr: submitter.organization_type
-    comment: Practice or DSO.
-  - name: patient_state
-    expr: patient.state
-    comment: Synthetic patient and service state.
-  - name: practitioner_specialty
-    expr: practitioner.specialty
-    comment: Performing practitioner's dental specialty.
-measures:
-  - name: claim_count
-    expr: COUNT(1)
-    comment: Number of claims at claim grain.
-  - name: adjudicated_claim_count
-    expr: SUM(CASE WHEN source.claim_status IN ('paid', 'partially_paid', 'denied') THEN 1 ELSE 0 END)
-    comment: Claims with a final payer adjudication.
-  - name: initial_rejection_count
-    expr: SUM(CASE WHEN source.initial_rejection_category IS NOT NULL THEN 1 ELSE 0 END)
-    comment: Claims whose first 277CA acknowledgement was rejected, including later corrections.
-  - name: initial_rejection_rate
-    expr: SUM(CASE WHEN source.initial_rejection_category IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(1), 0)
-    comment: Initially rejected claims divided by all claims.
-  - name: denial_count
-    expr: SUM(CASE WHEN source.claim_status = 'denied' THEN 1 ELSE 0 END)
-    comment: Claims with a final denied 835 adjudication.
-  - name: denial_rate
-    expr: SUM(CASE WHEN source.claim_status = 'denied' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN source.claim_status IN ('paid', 'partially_paid', 'denied') THEN 1 ELSE 0 END), 0)
-    comment: Final denials divided by adjudicated claims; rejected and pending claims are excluded from the denominator.
-  - name: combined_adverse_claim_count
-    expr: SUM(CASE WHEN source.initial_rejection_category IS NOT NULL OR source.claim_status = 'denied' THEN 1 ELSE 0 END)
-    comment: Distinct claims with an initial rejection, a final denial, or both.
-  - name: combined_adverse_claim_rate
-    expr: SUM(CASE WHEN source.initial_rejection_category IS NOT NULL OR source.claim_status = 'denied' THEN 1 ELSE 0 END) / NULLIF(COUNT(1), 0)
-    comment: Distinct claims with any rejection or denial divided by all claims.
-  - name: resubmission_rate
-    expr: SUM(CASE WHEN source.submission_count > 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(1), 0)
-    comment: Claims with more than one 837D submission divided by all claims.
-  - name: clean_submission_rate
-    expr: SUM(CASE WHEN source.submission_count = 1 AND source.initial_rejection_category IS NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(1), 0)
-    comment: Claims accepted without correction divided by all claims.
-  - name: average_days_to_adjudication
-    expr: AVG(source.days_to_adjudication)
-    comment: Average days from payer submission to final payer decision, including denials.
-  - name: average_days_service_to_received
-    expr: AVG(source.days_service_to_received)
-    comment: Average days from service to clearinghouse receipt; reflects chart sign-off and RCM review at the practice.
-  - name: median_days_service_to_received
-    expr: MEDIAN(source.days_service_to_received)
-    comment: Median days from service to clearinghouse receipt.
-  - name: average_days_received_to_payer_submission
-    expr: AVG(source.days_received_to_payer_submission)
-    comment: Average days the clearinghouse held a claim before sending it to the payer; excludes claims still held.
-  - name: average_days_service_to_payer_submission
-    expr: AVG(DATEDIFF(source.payer_submission_date, source.service_date))
-    comment: Average days from service to first payer submission; excludes claims still held.
-  - name: payment_count
-    expr: SUM(CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN 1 ELSE 0 END)
-    comment: Claims with a paying 835 remittance.
-  - name: average_days_payer_submission_to_payment
-    expr: AVG(CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN source.days_to_adjudication END)
-    comment: Average days from payer submission to payment for paid claims. Slice by service_month or payment_month; payer_submission_month understates lag for recent months.
-  - name: average_days_service_to_payment
-    expr: AVG(CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN source.days_service_to_adjudication END)
-    comment: Average days from service to payment for paid claims. Slice by service_month or payment_month.
-  - name: median_days_service_to_payment
-    expr: MEDIAN(CASE WHEN source.claim_status IN ('paid', 'partially_paid') THEN source.days_service_to_adjudication END)
-    comment: Median days from service to payment for paid claims.
-  - name: clearinghouse_hold_count
-    expr: SUM(CASE WHEN source.clearinghouse_hold_reason IS NOT NULL THEN 1 ELSE 0 END)
-    comment: Claims that failed a clearinghouse front-end edit.
-  - name: clearinghouse_hold_rate
-    expr: SUM(CASE WHEN source.clearinghouse_hold_reason IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(1), 0)
-    comment: Claims held by a clearinghouse edit divided by all received claims.
-  - name: auto_release_count
-    expr: SUM(CASE WHEN source.clearinghouse_release_method = 'auto_released' THEN 1 ELSE 0 END)
-    comment: Held claims the provider never corrected, sent to the payer by the clearinghouse auto-release rule.
-  - name: auto_release_rate
-    expr: SUM(CASE WHEN source.clearinghouse_release_method = 'auto_released' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN source.clearinghouse_release_method IN ('corrected_by_provider', 'auto_released') THEN 1 ELSE 0 END), 0)
-    comment: Auto-released claims divided by held claims that have been released.
-  - name: held_at_clearinghouse_count
-    expr: SUM(CASE WHEN source.claim_status = 'held_at_clearinghouse' THEN 1 ELSE 0 END)
-    comment: Claims currently held at the clearinghouse awaiting correction or auto-release.
-  - name: total_billed_amount
-    expr: SUM(source.billed_amount)
-    comment: Total provider charges.
-  - name: total_allowed_amount
-    expr: SUM(source.allowed_amount)
-    comment: Total payer-allowed amount.
-  - name: total_paid_amount
-    expr: SUM(source.paid_amount)
-    comment: Total payer-paid amount.
-"""
+METRIC_VIEW_FILE = "metric_views/claims_trend_metrics.yml"
+# The schema the metric view file's table names are written for.
+METRIC_VIEW_SOURCE = "workspace.dental_claims"
+
+
+def _metric_view_path(explicit_path: str | None = None) -> Path:
+    if explicit_path:
+        path = Path(explicit_path)
+    else:
+        module_path = globals().get("__file__")
+        if not module_path:
+            raise RuntimeError(
+                "Metric view path is unavailable; pass --metric-view-file."
+            )
+        path = Path(module_path).resolve().parent.parent / METRIC_VIEW_FILE
+    if not path.exists():
+        raise FileNotFoundError(f"Metric view file was not deployed: {path}")
+    return path
+
+
+def _metric_view_yaml(
+    catalog: str, schema: str, metric_view_file: str | None = None
+) -> str:
+    """The metric view YAML, without its comment header, for this catalog and schema."""
+    text = _metric_view_path(metric_view_file).read_text()
+    body = "\n".join(
+        line for line in text.splitlines() if not line.startswith("#")
+    ).strip("\n")
+    target = f"{_identifier(catalog)}.{_identifier(schema)}"
+    if target != METRIC_VIEW_SOURCE:
+        body = body.replace(f"{METRIC_VIEW_SOURCE}.", f"{target}.")
+    return body + "\n"
 
 
 def _create_metric_view(args, spark) -> None:
-    yaml_definition = _metric_view_yaml(args.catalog, args.schema)
+    yaml_definition = _metric_view_yaml(
+        args.catalog, args.schema, args.metric_view_file
+    )
     target = (
         f"`{args.catalog}`.`{args.schema}`.`claims_trend_metrics`"
     )
@@ -516,6 +366,7 @@ def _parse_args():
     parser.add_argument("--volume", default="generator_state")
     parser.add_argument("--timezone", default="America/Chicago")
     parser.add_argument("--generator-file")
+    parser.add_argument("--metric-view-file")
     parser.add_argument("--history-years", type=int, default=3)
     parser.add_argument("--scale", type=float, default=0.05)
     parser.add_argument("--claim-sampling-rate", type=float, default=0.01)

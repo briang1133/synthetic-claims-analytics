@@ -43,6 +43,8 @@ resources:
               - ${var.volume}
               - --timezone
               - ${var.timezone}
+              - --metric-view-file
+              - ${workspace.file_path}/metric_views/claims_trend_metrics.yml
           environment_key: default
       environments:
         - environment_key: default

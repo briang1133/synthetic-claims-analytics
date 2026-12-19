@@ -1,0 +1,5 @@
+/api/2.0/preview/scim/v2/Me
+/api/2.0/sql/warehouses?
+/api/2.0/workspace/get-status?path=%2FWorkspace%2FUsers%2F00000000-0000-0000-0000-000000000001%2F.bundle%2Fdental_synthetic_data_generator%2Fdev%2Ffiles
+/api/2.0/workspace/mkdirs
+/api/2.0/workspace/get-status?path=%2FWorkspace%2FUsers%2F00000000-0000-0000-0000-000000000001%2F.bundle%2Fdental_synthetic_data_generator%2Fdev%2Ffiles
