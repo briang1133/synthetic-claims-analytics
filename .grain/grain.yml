@@ -12,6 +12,9 @@ analytical:
     dev:
       catalog: workspace
       schema_prefix: grain_dev
+      # Members of this group review dev builds: Grain grants it read access to each dev schema
+      # and edit access to each dev dashboard. Groups only, never individual users.
+      reader_groups: [analytics-reviewers]
     prod:
       catalog: workspace
       schema: dental_claims
