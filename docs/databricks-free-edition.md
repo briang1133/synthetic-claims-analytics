@@ -165,10 +165,11 @@ commit and records the deployment on the issue.
    ```
 
    The pipeline runs as that principal, so it owns each model it builds and nobody else can read a
-   new model at first. Grant readers SELECT on the schema once; it covers models added later:
+   new model at first. Grant a reader group SELECT on the schema once; it covers models added
+   later. Grant to groups only, never to individual users: add people to the group instead.
 
    ```sql
-   GRANT USE SCHEMA, SELECT ON SCHEMA workspace.dental_claims TO `<you or your team's group>`;
+   GRANT USE SCHEMA, SELECT ON SCHEMA workspace.dental_claims TO `<your team's group>`;
    ```
 
    Registering metric views also needs **Can use** on the SQL warehouse for that principal
