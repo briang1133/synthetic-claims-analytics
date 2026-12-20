@@ -1,7 +1,6 @@
 {
   "datasets": [
     {
-      "catalog": "workspace",
       "displayName": "Claims explorer",
       "name": "claims01",
       "queryLines": [
@@ -35,11 +34,9 @@
         "  ON fc.service_address_key = a.address_key\n",
         "WHERE fc.service_date >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -36)\n",
         "  AND o.organization_type IN ('dso', 'practice')\n"
-      ],
-      "schema": "dental_claims"
+      ]
     },
     {
-      "catalog": "workspace",
       "displayName": "Monthly market share",
       "name": "share001",
       "queryLines": [
@@ -66,11 +63,9 @@
         "  ROUND(100.0 * mc.claim_count / NULLIF(mt.total_claims, 0), 1) AS market_share_pct\n",
         "FROM monthly_claims mc\n",
         "JOIN monthly_totals mt USING (service_month)"
-      ],
-      "schema": "dental_claims"
+      ]
     },
     {
-      "catalog": "workspace",
       "displayName": "Latest month KPIs",
       "name": "kpis0001",
       "queryLines": [
@@ -98,11 +93,9 @@
         "  ON current.service_month = l.latest_month\n",
         "LEFT JOIN monthly prior\n",
         "  ON prior.service_month = ADD_MONTHS(l.latest_month, -12)"
-      ],
-      "schema": "dental_claims"
+      ]
     },
     {
-      "catalog": "workspace",
       "displayName": "DSO claims",
       "name": "dsoclaim",
       "queryLines": [
@@ -127,11 +120,9 @@
         "  ON fc.service_address_key = a.address_key\n",
         "WHERE fc.service_date >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -36)\n",
         "  AND o.organization_type = 'dso'"
-      ],
-      "schema": "dental_claims"
+      ]
     },
     {
-      "catalog": "workspace",
       "displayName": "Independent claims",
       "name": "indclaim",
       "queryLines": [
@@ -156,11 +147,9 @@
         "  ON fc.service_address_key = a.address_key\n",
         "WHERE fc.service_date >= ADD_MONTHS(DATE_TRUNC('MONTH', CURRENT_DATE()), -36)\n",
         "  AND o.organization_type = 'practice'"
-      ],
-      "schema": "dental_claims"
+      ]
     },
     {
-      "catalog": "workspace",
       "displayName": "Top 25 DSO practices",
       "name": "topdso01",
       "queryLines": [
@@ -183,11 +172,9 @@
         "GROUP BY p.practice_id, p.practice_name, o.organization_name, o.organization_subtype\n",
         "ORDER BY total_claims DESC\n",
         "LIMIT 25"
-      ],
-      "schema": "dental_claims"
+      ]
     },
     {
-      "catalog": "workspace",
       "displayName": "Top 25 independent practices",
       "name": "topind01",
       "queryLines": [
@@ -210,8 +197,7 @@
         "GROUP BY p.practice_id, p.practice_name, o.organization_name, o.organization_subtype\n",
         "ORDER BY total_claims DESC\n",
         "LIMIT 25"
-      ],
-      "schema": "dental_claims"
+      ]
     }
   ],
   "pages": [
