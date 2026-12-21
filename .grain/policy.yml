@@ -1,6 +1,9 @@
-# Default Grain policy: risk tiers and the human gates each tier requires.
-# Starting point only. Grain's policy schema and risk scorer arrive in Grain M5; until then
-# Grain treats every issue as high risk and asks for every gate.
+# Grain's risk policy: risk tiers and the human gates each tier requires (Grain M5).
+# Grain reads it from main only, so a change counts once its pull request is merged.
+
+# Grain takes every step a person is not needed for, and stops at each gate the tier requires.
+auto_advance: true
+
 tiers:
   high:
     any:
@@ -18,6 +21,10 @@ gates:
   high: [approve_design, accept_evidence, approve_pull_request]
   medium: [approve_pull_request]
   low: []
+
+# Who may give a gate: members of these workspace groups only, never named people.
+approvers:
+  approve_design: [analytics-reviewers]
 
 # What agents may touch. Enforced with Unity Catalog grants on the app's service principal,
 # not only by Grain's code.
