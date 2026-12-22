@@ -22,22 +22,36 @@ SELECT payer_organization_id, COUNT(*) AS rows FROM mart_payer_scorecard WHERE p
 -- checks: payer_name is never null
 SELECT * FROM mart_payer_scorecard WHERE payer_name IS NULL;
 
--- test: mart_payer_scorecard__total_adjudicated_match
+-- test: mart_payer_scorecard__sum_adjudicated_claim_count_matches_monthly_mart
 -- requirement: R2
--- checks: Aggregated total_adjudicated_claim_count equals the sum of adjudicated_claim_count in the source table.
-SELECT expected, actual FROM (SELECT (SELECT SUM(adjudicated_claim_count) FROM workspace.dental_claims.mart_payer_adjudication_monthly) AS expected, (SELECT SUM(total_adjudicated_claim_count) FROM mart_payer_scorecard) AS actual) WHERE expected <> actual;
+-- checks: Total adjudicated_claim_count in the scorecard equals the sum in the monthly mart (to the cent).
+SELECT expected, actual FROM (
+  SELECT (SELECT SUM(adjudicated_claim_count) FROM workspace.dental_claims.mart_payer_adjudication_monthly) AS expected,
+         (SELECT SUM(total_adjudicated_claim_count) FROM mart_payer_scorecard) AS actual
+) WHERE expected <> actual;
 
--- test: mart_payer_scorecard__total_paid_claim_match
+-- test: mart_payer_scorecard__sum_paid_claim_count_matches_monthly_mart
 -- requirement: R2
--- checks: Aggregated total_paid_claim_count equals the sum of paid_claim_count in the source table.
-SELECT expected, actual FROM (SELECT (SELECT SUM(paid_claim_count) FROM workspace.dental_claims.mart_payer_adjudication_monthly) AS expected, (SELECT SUM(total_paid_claim_count) FROM mart_payer_scorecard) AS actual) WHERE expected <> actual;
+-- checks: Total paid_claim_count in the scorecard equals the sum in the monthly mart.
+SELECT expected, actual FROM (
+  SELECT (SELECT SUM(paid_claim_count) FROM workspace.dental_claims.mart_payer_adjudication_monthly) AS expected,
+         (SELECT SUM(total_paid_claim_count) FROM mart_payer_scorecard) AS actual
+) WHERE expected <> actual;
 
--- test: mart_payer_scorecard__total_paid_amount_match
+-- test: mart_payer_scorecard__sum_paid_amount_matches_monthly_mart
 -- requirement: R2
--- checks: Aggregated total_paid_amount (rounded to cents) equals the sum of paid_amount in the source table, rounded to cents.
-SELECT expected, actual FROM (SELECT ROUND((SELECT SUM(paid_amount) FROM workspace.dental_claims.mart_payer_adjudication_monthly), 2) AS expected, ROUND((SELECT SUM(total_paid_amount) FROM mart_payer_scorecard), 2) AS actual) WHERE expected <> actual;
+-- checks: Total paid_amount in the scorecard equals the sum in the monthly mart, rounded to cents.
+SELECT expected, actual FROM (
+  SELECT ROUND((SELECT SUM(paid_amount) FROM workspace.dental_claims.mart_payer_adjudication_monthly), 2) AS expected,
+         ROUND((SELECT SUM(total_paid_amount) FROM mart_payer_scorecard), 2) AS actual
+) WHERE expected <> actual;
 
--- test: mart_payer_scorecard__months_with_claims_correct
+-- test: mart_payer_scorecard__months_with_claims_correct_per_payer
 -- requirement: R3
--- checks: months_with_claims equals the distinct count of adjudication_month per payer in the source table.
-SELECT payer_organization_id, expected, actual FROM (SELECT payer_organization_id, COUNT(DISTINCT adjudication_month) AS expected FROM workspace.dental_claims.mart_payer_adjudication_monthly GROUP BY payer_organization_id) src JOIN (SELECT payer_organization_id, months_with_claims AS actual FROM mart_payer_scorecard) sc USING (payer_organization_id) WHERE expected <> actual;
+-- checks: months_with_claims equals the number of monthly rows for each payer in the source mart.
+SELECT e.payer_organization_id, e.expected, a.months_with_claims AS actual FROM (
+  SELECT payer_organization_id, COUNT(*) AS expected
+  FROM workspace.dental_claims.mart_payer_adjudication_monthly
+  GROUP BY payer_organization_id
+) e JOIN mart_payer_scorecard a ON e.payer_organization_id = a.payer_organization_id
+WHERE e.expected <> a.months_with_claims;
