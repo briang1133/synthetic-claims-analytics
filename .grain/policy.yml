@@ -13,7 +13,7 @@ tiers:
       - changes_layer: [source]              # the generated base tables in dental_claims
   medium:
     any:
-      - downstream_models_at_least: 1
+      - downstream_models_at_least: 2
   low:
     default: true
 
