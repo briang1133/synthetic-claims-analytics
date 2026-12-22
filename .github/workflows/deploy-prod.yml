@@ -53,6 +53,19 @@ jobs:
       - name: Refresh Grain's models
         run: |
           if [ -f resources/grain_models.pipeline.yml ]; then
+            # Only one update of a pipeline runs at a time, and someone may have started one in the
+            # workspace. Wait up to 30 minutes for it to finish instead of failing the deploy.
+            id=$(databricks bundle summary -t prod --output json | jq -r '.resources.pipelines.grain_models.id // empty')
+            if [ -n "$id" ]; then
+              for _ in $(seq 1 60); do
+                state=$(databricks pipelines get "$id" --output json | jq -r '.state // "IDLE"')
+                case "$state" in
+                  IDLE|FAILED|DELETED) break ;;
+                esac
+                echo "The grain_models pipeline is $state; waiting for its update to finish."
+                sleep 30
+              done
+            fi
             databricks bundle run grain_models -t prod
           else
             echo "No models from Grain yet."
